@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
   global.FluxBoot = global.FluxBoot || {};
-  global.FluxBoot.phase = 'phase6-schedule';
+  global.FluxBoot.phase = 'phase7-wire-schedule';
   global.FluxBoot.runtime = 'monolith';
   global.FluxBoot.modules = [
     'js/data/defaults.js',
@@ -15,5 +15,5 @@
     'js/peptides/schedule.js',
     'js/ui/shell.js'
   ];
-  global.FluxBoot.versionHint = '2.01.22';
+  global.FluxBoot.versionHint = '2.01.23';
 })(typeof window !== 'undefined' ? window : globalThis);
