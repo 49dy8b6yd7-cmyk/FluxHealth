@@ -1,11 +1,12 @@
 {
   "_meta": {
-    "source": "monolith script#flux-default-peptide-protocols",
-    "phase": "2a",
-    "extracted": "2026-12-09",
+    "phase": "2b",
     "attribution": "Grok - hart.oracle-06@icloud.com (this pass only)",
-    "runtime": "Monolith index.html still authoritative until Phase 2b wire-up",
-    "note": "Complete per-peptide dose/stage JSON was extracted from the monolith offline (14 peptides). Full blob will be committed in Phase 2b when wire-up lands. Drive keeps the extract under artifacts for this pass."
+    "parts": [
+      "data/protocols-part1.json",
+      "data/protocols-part2.json"
+    ],
+    "note": "Full objects live in part1/part2. js/data/defaults.js merges them via fetch. Monolith remains runtime."
   },
   "keys": [
     "BPC-157",
@@ -22,6 +23,5 @@
     "Tesamorelin",
     "Retatrutide",
     "KPV"
-  ],
-  "status": "catalog-keys-committed; full-objects-next"
+  ]
 }
