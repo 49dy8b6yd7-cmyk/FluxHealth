@@ -1,53 +1,39 @@
 # Flux Health — GitHub Pages structure plan
 
 **Branch:** `restructure/phase-1-scaffold`  
-**Pass:** Phase 1 scaffold  
+**Phase:** 2a extract (data + docs)  
 **Attribution (this pass only):** Grok - hart.oracle-06@icloud.com  
 **Date:** 2026-12-09
 
 ## Goal
 
-Split the ~4 MB monolith `index.html` into a static site suitable for GitHub Pages while preserving:
+Split the ~4 MB monolith `index.html` into a static site suitable for GitHub Pages.
 
-- Backup import path (Me → Juana → Merged → hard-reload)
-- Index-primary dosing
-- Rule 456 / Drive hygiene
-- Current protocol state from Master Handoff
-
-## Target tree
+## Tree (current)
 
 ```
-index.html                 # thin shell: chrome + script tags only
-css/
-  app.css                  # extracted styles
-js/
-  boot.js                  # version surfaces, recovery, load order
-  peptides/
-    profiles.js
-    logs.js
-    vials.js
-    schedule.js
-    titration.js
-  ui/
-    home.js
-    detail.js
-    supply.js
-  data/
-    defaults.js            # default protocols (index primary)
+index.html                 # monolith runtime (unchanged)
+css/app.css                # extract in progress
+js/boot.js                 # stub
+js/peptides/*.js           # stubs
+js/ui/*.js                 # stubs
+js/data/defaults.js        # Phase 2a: FluxData.defaults.protocols
+data/protocols.json        # Phase 2a: raw default protocols JSON
 mockup/
-  peptide-detail.html      # detail mockup (from Drive mockup)
 STRUCTURE.md
+PHASE2.md
 README.md
 ```
 
 ## Phases
 
-1. **Scaffold** (this pass) — folders + stub modules + docs; monolith stays working
-2. **Extract** — move CSS, then pure data, then peptide modules without behavior change
-3. **Pages** — base href / asset paths for `https://49dy8b6yd7-cmyk.github.io/FluxHealth/`
-4. **Parity** — load current Drive backups; confirm actives, Reta paths, supply
-5. **Cut over** — Pages is primary open path; Drive still holds backups + 456 emits
+1. Scaffold — done
+2a. Extract default protocols + document CSS extract — **this pass**
+2b. Commit full CSS; wire link/script tags without breaking monolith
+3. GitHub Pages base paths
+4. Parity vs Me / Juana / Merged backups
+5. Cut over
 
-## Stub policy
+## Non-negotiables
 
-Until Phase 2, `js/**/*.js` and `css/app.css` only export empty or documented placeholders so the tree is real and mergeable. Do not delete or gut `index.html` until extract is parity-tested.
+Index protocols primary · backup load order · Rule 456 · attribution this-pass-only · Reta photo chart paths
