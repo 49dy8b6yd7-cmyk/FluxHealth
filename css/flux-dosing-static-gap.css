@@ -1,0 +1,33 @@
+/* Extracted from monolith Phase 8 · flux-dosing-static-gap */
+
+.flux-mockup-card .fmc-sec-static{
+  margin:8px 0 6px!important;
+}
+.flux-mockup-card .fmc-sec-static .fmc-sec-h{
+  font-size:12px!important;
+  font-weight:800!important;
+  letter-spacing:0.1em!important;
+  text-transform:uppercase!important;
+  color:var(--c,#ffb000)!important;
+  margin:0 0 6px!important;
+  padding:0!important;
+}
+.flux-mockup-card .fmc-sec-static .fmc-b{
+  margin:0!important;
+  padding:0!important;
+}
+.record-detail-body{
+  padding-top:4px!important;
+  margin-top:0!important;
+}
+.flux-mockup-card{
+  padding-top:0!important;
+  margin-top:0!important;
+}
+.flux-mockup-card .fmc-in{
+  padding-top:2px!important;
+}
+.flux-mockup-card .fmc-tag{
+  margin-top:2px!important;
+  margin-bottom:6px!important;
+}

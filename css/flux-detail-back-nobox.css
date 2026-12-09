@@ -1,0 +1,14 @@
+/* Extracted from monolith Phase 8 · flux-detail-back-nobox */
+
+.peptide-rebuild-header .record-detail-back,
+.record-detail-header .record-detail-back,
+.peptide-rebuild-header button.record-detail-back,
+.record-detail-header button.record-detail-back,
+.peptide-rebuild-header > button.btn-ghost,
+.record-detail-header > button.btn-ghost{
+  border:none!important;
+  border-width:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:none!important;
+}

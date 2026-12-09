@@ -1,0 +1,27 @@
+/* Extracted from monolith Phase 8 · flux-title-icon-tight */
+
+.peptide-rebuild-header strong,
+.record-detail-header strong{
+  gap:2px!important;
+}
+.peptide-rebuild-header .flux-tod-inline,
+.record-detail-header .flux-tod-inline,
+.peptide-rebuild-header strong .flux-tod-inline{
+  margin-left:0!important;
+  margin-right:0!important;
+  gap:1px!important;
+  display:inline-flex!important;
+}
+.peptide-rebuild-header strong > *,
+.record-detail-header strong > *{
+  margin-left:0!important;
+  margin-right:0!important;
+}
+.flux-mockup-card .fmc-ch span.fmc-me,
+.flux-mockup-card .fmc-me{
+  background:rgba(255,176,0,0.18)!important;
+  border-color:var(--c,#ffb000)!important;
+  color:var(--c,#ffb000)!important;
+  box-shadow:0 0 8px rgba(255,176,0,0.25)!important;
+  font-weight:800!important;
+}

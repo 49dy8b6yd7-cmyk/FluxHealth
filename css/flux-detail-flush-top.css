@@ -1,1 +1,11 @@
 /* Extracted from monolith Phase 8 · flux-detail-flush-top */
+
+.record-detail-overlay{padding-top:0!important}
+.record-detail-sheet{padding:0!important;margin:0!important}
+.peptide-rebuild-header.record-detail-header,
+.record-detail-header{
+  flex:0 0 48px!important;
+  min-height:48px!important;
+  height:48px!important;
+}
+.record-detail-body{margin-top:0!important;padding-top:8px!important}

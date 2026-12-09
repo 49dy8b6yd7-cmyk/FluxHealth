@@ -1,1 +1,14 @@
 /* Extracted from monolith Phase 8 · flux-title-nowrap-force */
+
+.peptide-rebuild-header strong,
+.peptide-rebuild-header .ph-title,
+.record-detail-header strong{
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  flex-wrap:nowrap!important;
+  max-width:min(72vw,280px)!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+}
