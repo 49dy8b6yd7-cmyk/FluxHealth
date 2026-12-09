@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Flux Health — Protocol catalog</title>
+  <link rel="stylesheet" href="css/app.css" />
   <style>
     body { font-family: system-ui, sans-serif; margin: 1.5rem; background: #0b0f14; color: #e8eef5; }
     h1 { font-size: 1.25rem; }
@@ -16,30 +17,25 @@
 </head>
 <body>
   <h1>Flux Health — protocol catalog</h1>
-  <p class="meta">Static extract from monolith · Pages smoke test</p>
+  <p class="meta">Phase 5 · uses <code>js/peptides/catalog.js</code> · Pages smoke test</p>
   <p id="status">Loading…</p>
   <ul id="list"></ul>
+  <script src="js/boot.js"></script>
+  <script src="js/peptides/catalog.js"></script>
   <script>
     (function () {
       var status = document.getElementById('status');
       var list = document.getElementById('list');
-      var paths = ['data/protocols-part1.json', 'data/protocols-part2.json'];
-      Promise.all(paths.map(function (p) {
-        return fetch(p, { cache: 'no-cache' }).then(function (r) {
-          if (!r.ok) throw new Error(p + ' ' + r.status);
-          return r.json();
-        });
-      })).then(function (parts) {
-        var merged = {};
-        parts.forEach(function (part) {
-          Object.keys(part || {}).forEach(function (k) {
-            if (k === '_meta') return;
-            merged[k] = part[k];
-          });
-        });
+      function render(api) {
+        if (!api || api.error) {
+          status.className = 'err';
+          status.textContent = 'Failed: ' + ((api && api.error) || 'unknown');
+          return;
+        }
+        var merged = api.protocols || {};
         var keys = Object.keys(merged).sort();
         status.className = 'ok';
-        status.textContent = 'Ready · ' + keys.length + ' peptides';
+        status.textContent = 'Ready · ' + keys.length + ' peptides · FluxBoot ' + ((window.FluxBoot && window.FluxBoot.phase) || '');
         keys.forEach(function (k) {
           var li = document.createElement('li');
           var p = merged[k] || {};
@@ -47,10 +43,15 @@
           li.textContent = k + dose;
           list.appendChild(li);
         });
-      }).catch(function (e) {
+      }
+      var cat = window.FluxPeptides && window.FluxPeptides.catalog;
+      if (!cat) {
         status.className = 'err';
-        status.textContent = 'Failed: ' + (e && e.message ? e.message : e);
-      });
+        status.textContent = 'Failed: catalog module missing';
+        return;
+      }
+      if (cat.ready) render(cat);
+      else cat.load().then(render);
     })();
   </script>
 </body>
