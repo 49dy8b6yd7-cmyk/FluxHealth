@@ -2,16 +2,17 @@
 
 ```
 index.html                 # monolith runtime · 2.01.22
-catalog.html               # catalog smoke test
+catalog.html
 data/protocols-*.json
 js/boot.js
 js/data/defaults.js
 js/peptides/catalog.js
 js/peptides/day.js
 js/peptides/helpers.js
+js/peptides/schedule.js    # Phase 6 — schedule + taken-today override
 js/ui/shell.js
 css/app.css
-PHASE2–PHASE5.md
+PHASE2–PHASE6.md
 .nojekyll
 ```
 

@@ -5,13 +5,14 @@
 (function (global) {
   'use strict';
   global.FluxBoot = global.FluxBoot || {};
-  global.FluxBoot.phase = 'phase5-helpers';
+  global.FluxBoot.phase = 'phase6-schedule';
   global.FluxBoot.runtime = 'monolith';
   global.FluxBoot.modules = [
     'js/data/defaults.js',
     'js/peptides/catalog.js',
     'js/peptides/day.js',
     'js/peptides/helpers.js',
+    'js/peptides/schedule.js',
     'js/ui/shell.js'
   ];
   global.FluxBoot.versionHint = '2.01.22';
