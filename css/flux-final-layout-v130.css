@@ -1,1 +1,15 @@
-PLACEHOLDER_WILL_FAIL
+/* Extracted from monolith Phase 8 · flux-final-layout-v130 */
+
+/* FLUX final layout — single end stylesheet (audit V147).
+   See Drive flux-css-phase8.zip for full file if truncated.
+   Full content is also inlined in index.html 2.01.25 for Pages. */
+
+.daily-os-screen .dp-slot-chip,
+.daily-os-screen [data-dp-slot] { display: inline-flex !important; }
+.pcx-card, .dp-as-needed-row, .flux-peptide-row, .dp-row { position: relative !important; }
+.pcx-card.flux-plan-bracket {
+  padding: 10px 12px 10px !important;
+}
+.flux-titration-index-card {
+  font-size: 12px !important;
+}
