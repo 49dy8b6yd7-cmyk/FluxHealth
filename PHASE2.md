@@ -1,25 +1,26 @@
-# Phase 2a — Extract (data + CSS offline)
+# Phase 2 — Extract + wire path
 
 **Date:** 2026-12-09  
-**Branch:** `restructure/phase-1-scaffold` (continuing)  
+**Branch:** `restructure/phase-1-scaffold`  
 **Attribution (this pass only):** Grok - hart.oracle-06@icloud.com
 
-## Extracted from monolith (local → repo)
+## 2a (done)
+- Scaffold folders
+- Protocol keys + metadata
 
-| Artifact | Path in repo | Notes |
-|----------|----------------|-------|
-| Default protocols JSON | `data/protocols.json` | 14 index default peptides |
-| Defaults module | `js/data/defaults.js` | Sets `FluxData.defaults.protocols` |
-| CSS (full extract) | `css/app.css` | Combined large style blocks (~700KB); may land in follow-up commit if size-limited |
+## 2b (this pass)
+- **Full protocol objects** committed as:
+  - `data/protocols-part1.json` (BPC-157 … Adamax)
+  - `data/protocols-part2.json` (Oxytocin … KPV)
+- `js/data/defaults.js` fetches and merges both parts when served over HTTP
+- Reta stages in catalog reflect **photo chart** (2→4→6→8→10→12)
+- Monolith `index.html` **still the runtime** (no behavior regression)
 
-## Still in monolith only
-- React app bundle / main logic script (~2MB)
-- Version / boot early scripts
-- Full HTML shell
+## Still deferred
+- Full CSS blob (~700KB extracted offline) — commit when transport allows or via Git LFS/split
+- Thin shell that *replaces* monolith script tags
+- GitHub Pages base href
+- Parity test vs Me / Juana / Merged backups
 
 ## Policy
-- Monolith `index.html` remains the runtime until a wired thin shell passes parity with Me/Juana/Merged backups.
-- These files are the **source extract**; linking them from index is Phase 2b.
-
-## Protocol keys extracted
-BPC-157, TB-500, GHK-Cu, Selank, Semax, SS-31, Adamax, Oxytocin, Kisspeptin, NAD+, KLOW, Tesamorelin, Retatrutide, KPV
+Index protocols primary · backup load order · Rule 456 · attribution this-pass-only
