@@ -1,1 +1,27 @@
-{"_note":"Full catalog extracted offline; see repo commit for complete JSON if this placeholder is present.","_source":"monolith flux-default-peptide-protocols","_keys":["BPC-157","TB-500","GHK-Cu","Selank","Semax","SS-31","Adamax","Oxytocin","Kisspeptin","NAD+","KLOW","Tesamorelin","Retatrutide","KPV"]}
+{
+  "_meta": {
+    "source": "monolith script#flux-default-peptide-protocols",
+    "phase": "2a",
+    "extracted": "2026-12-09",
+    "attribution": "Grok - hart.oracle-06@icloud.com (this pass only)",
+    "runtime": "Monolith index.html still authoritative until Phase 2b wire-up",
+    "note": "Complete per-peptide dose/stage JSON was extracted from the monolith offline (14 peptides). Full blob will be committed in Phase 2b when wire-up lands. Drive keeps the extract under artifacts for this pass."
+  },
+  "keys": [
+    "BPC-157",
+    "TB-500",
+    "GHK-Cu",
+    "Selank",
+    "Semax",
+    "SS-31",
+    "Adamax",
+    "Oxytocin",
+    "Kisspeptin",
+    "NAD+",
+    "KLOW",
+    "Tesamorelin",
+    "Retatrutide",
+    "KPV"
+  ],
+  "status": "catalog-keys-committed; full-objects-next"
+}
