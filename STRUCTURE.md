@@ -1,19 +1,11 @@
 # Flux Health structure
 
 ```
-index.html                 # monolith runtime · 2.01.23 (loads js/peptides/* when present)
-catalog.html
+index.html · 2.01.24
+css/app.css + css/flux-*.css (Phase 8)
+js/boot.js + js/peptides/* + js/ui/shell.js
 data/protocols-*.json
-js/boot.js
-js/data/defaults.js
-js/peptides/catalog.js
-js/peptides/day.js
-js/peptides/helpers.js
-js/peptides/schedule.js
-js/ui/shell.js
-css/app.css
-PHASE2–PHASE7.md
-.nojekyll
+PHASE2–PHASE8.md
 ```
 
 Live: https://49dy8b6yd7-cmyk.github.io/FluxHealth/  

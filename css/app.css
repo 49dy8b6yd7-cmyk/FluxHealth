@@ -1,8 +1,10 @@
-/* Flux Health CSS entry — Phase 4
- * Runtime styles still live inside monolith index.html.
- * Future extracts land here; do not delete monolith <style> blocks until parity is verified.
+/* Flux Health CSS entry — Phase 8
+ * Final-layout and chrome extracts live in css/flux-*.css (linked from index.html).
+ * Large consolidated blocks remain in the monolith until parity QA.
  * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com
  */
 :root {
-  --flux-shell-phase: phase4;
+  --flux-shell-phase: phase8-css;
+  --flux-content-width: 760px;
+  --flux-side-gap: 24px;
 }
