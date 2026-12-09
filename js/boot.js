@@ -1,5 +1,17 @@
-/** Flux Health boot stub — Pages */
+/**
+ * Flux Health boot — Pages module registry
+ * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com
+ */
 (function (global) {
   'use strict';
-  global.FluxBoot = global.FluxBoot || { phase: 'pages-main' };
+  global.FluxBoot = global.FluxBoot || {};
+  global.FluxBoot.phase = 'phase4-modules';
+  global.FluxBoot.runtime = 'monolith';
+  global.FluxBoot.modules = [
+    'js/data/defaults.js',
+    'js/peptides/catalog.js',
+    'js/peptides/day.js',
+    'js/ui/shell.js'
+  ];
+  global.FluxBoot.versionHint = '2.01.21';
 })(typeof window !== 'undefined' ? window : globalThis);

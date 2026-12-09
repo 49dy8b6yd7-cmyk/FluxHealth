@@ -1,1 +1,8 @@
-/* Flux Health CSS entry — monolith still owns runtime styles */
+/* Flux Health CSS entry — Phase 4
+ * Runtime styles still live inside monolith index.html.
+ * Future extracts land here; do not delete monolith <style> blocks until parity is verified.
+ * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com
+ */
+:root {
+  --flux-shell-phase: phase4;
+}
