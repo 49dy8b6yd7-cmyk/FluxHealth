@@ -1,0 +1,7 @@
+{
+  "_meta": {
+    "phase": "2b",
+    "parts": ["data/protocols-part1.json", "data/protocols-part2.json"]
+  },
+  "keys": ["BPC-157", "TB-500", "GHK-Cu", "Selank", "Semax", "SS-31", "Adamax", "Oxytocin", "Kisspeptin", "NAD+", "KLOW", "Tesamorelin", "Retatrutide", "KPV"]
+}
