@@ -1,6 +1,9 @@
-/* Flux Health — extracted styles (Phase 1 scaffold)
- * Phase 2 will move rules out of the monolith index.html into this file.
- * Attribution (scaffold pass only): Grok - hart.oracle-06@icloud.com
+/* Flux Health — CSS entry (Phase 3)
+ * Full monolith styles (~700KB) extracted offline into 8 chunks under artifacts.
+ * Chunks will be committed as css/chunks/app-XX.css when transport allows.
+ * Attribution (this pass only): Grok - hart.oracle-06@icloud.com
+ *
+ * Until then, the monolith index.html keeps its inline <style> blocks (runtime unchanged).
  */
 
-/* placeholder — no visual change until extract */
+/* placeholder — no visual change for monolith */

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flux Health — Protocol catalog (Pages test)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1.5rem; background: #0b0f14; color: #e8eef5; }
+    h1 { font-size: 1.25rem; }
+    .meta { color: #8b9bb0; font-size: 0.9rem; margin-bottom: 1rem; }
+    ul { line-height: 1.6; }
+    .ok { color: #6bcb8a; }
+    .err { color: #f07178; }
+    code { background: #1a2330; padding: 0.1rem 0.35rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Flux Health — protocol catalog test</h1>
+  <p class="meta">Phase 3 Pages smoke test · loads <code>data/protocols-part1.json</code> + <code>part2</code> via <code>js/data/defaults.js</code></p>
+  <p id="status">Loading…</p>
+  <ul id="list"></ul>
+  <script src="js/data/defaults.js"></script>
+  <script>
+    (function () {
+      var status = document.getElementById('status');
+      var list = document.getElementById('list');
+      var tries = 0;
+      function paint() {
+        var d = window.FluxData && window.FluxData.defaults;
+        if (d && d.ready && d.protocols) {
+          status.className = 'ok';
+          status.textContent = 'Ready · ' + Object.keys(d.protocols).length + ' peptides from static JSON';
+          Object.keys(d.protocols).sort().forEach(function (k) {
+            var li = document.createElement('li');
+            var p = d.protocols[k];
+            li.textContent = k + (p.canonicalName && p.canonicalName !== k ? ' (' + p.canonicalName + ')' : '');
+            list.appendChild(li);
+          });
+          return;
+        }
+        if (++tries > 40) {
+          status.className = 'err';
+          status.textContent = 'Timed out loading catalog (open via GitHub Pages HTTP, not file://).';
+          return;
+        }
+        setTimeout(paint, 100);
+      }
+      paint();
+    })();
+  </script>
+</body>
+</html>
