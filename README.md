@@ -5,7 +5,7 @@
 **Drive backups / handoff:** Flux → Health
 
 ## Links
-- App (monolith runtime): [index.html](./index.html)
+- App (monolith): [index.html](./index.html) · v2.01.22
 - Catalog test: [catalog.html](./catalog.html)
 
 ## Load order
@@ -13,10 +13,11 @@
 2. Import Me → Juana → Merged  
 3. Hard-reload  
 
-## Restructure status
-- Phase 1–3: scaffold + Pages + protocol JSON parts  
-- **Phase 4:** `js/peptides/*`, `js/ui/shell.js` module scaffold (monolith still runtime)  
-- See `PHASE4.md` / `STRUCTURE.md`
+## Restructure
+- Phase 4: js/peptides + js/ui scaffold  
+- **Phase 5:** helpers.js extract + catalog wired to module  
+- Monolith remains runtime until thin-shell cutover  
+- See PHASE5.md
 
 ## Non-negotiables
-Index protocols primary · Rule 456 five-file emit · attribution this-pass-only · Pacific calendar days for logs · homepage shows deactivated peptides taken today for the full day
+Index protocols primary · Rule 456 five-file emit · Pacific log days · homepage shows deactivated peptides taken today full day · attribution this-pass-only
