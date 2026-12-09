@@ -11,39 +11,46 @@
     .ok { color: #6bcb8a; }
     .err { color: #f07178; }
     code { background: #1a2330; padding: 0.1rem 0.35rem; border-radius: 4px; }
+    li { margin: 0.25rem 0; }
   </style>
 </head>
 <body>
   <h1>Flux Health — protocol catalog</h1>
-  <p class="meta">Loads <code>data/protocols-part1.json</code> + <code>part2</code></p>
+  <p class="meta">Static extract from monolith · Pages smoke test</p>
   <p id="status">Loading…</p>
   <ul id="list"></ul>
-  <script src="js/data/defaults.js"></script>
   <script>
     (function () {
       var status = document.getElementById('status');
       var list = document.getElementById('list');
-      var tries = 0;
-      function paint() {
-        var d = window.FluxData && window.FluxData.defaults;
-        if (d && d.ready && d.protocols) {
-          status.className = 'ok';
-          status.textContent = 'Ready · ' + Object.keys(d.protocols).length + ' peptides';
-          Object.keys(d.protocols).sort().forEach(function (k) {
-            var li = document.createElement('li');
-            li.textContent = k;
-            list.appendChild(li);
+      var paths = ['data/protocols-part1.json', 'data/protocols-part2.json'];
+      Promise.all(paths.map(function (p) {
+        return fetch(p, { cache: 'no-cache' }).then(function (r) {
+          if (!r.ok) throw new Error(p + ' ' + r.status);
+          return r.json();
+        });
+      })).then(function (parts) {
+        var merged = {};
+        parts.forEach(function (part) {
+          Object.keys(part || {}).forEach(function (k) {
+            if (k === '_meta') return;
+            merged[k] = part[k];
           });
-          return;
-        }
-        if (++tries > 40) {
-          status.className = 'err';
-          status.textContent = 'Timed out (use Pages HTTP, not file://).';
-          return;
-        }
-        setTimeout(paint, 100);
-      }
-      paint();
+        });
+        var keys = Object.keys(merged).sort();
+        status.className = 'ok';
+        status.textContent = 'Ready · ' + keys.length + ' peptides';
+        keys.forEach(function (k) {
+          var li = document.createElement('li');
+          var p = merged[k] || {};
+          var dose = (p.stages && p.stages[0] && p.stages[0].dose) ? (' — ' + p.stages[0].dose) : '';
+          li.textContent = k + dose;
+          list.appendChild(li);
+        });
+      }).catch(function (e) {
+        status.className = 'err';
+        status.textContent = 'Failed: ' + (e && e.message ? e.message : e);
+      });
     })();
   </script>
 </body>
