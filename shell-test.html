@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flux Health — module shell test (Phase 9)</title>
+  <link rel="stylesheet" href="css/app.css" />
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1.5rem; background: #0b0f14; color: #e8eef5; }
+    h1 { font-size: 1.2rem; }
+    .ok { color: #6bcb8a; } .err { color: #f07178; } .meta { color: #8b9bb0; }
+    code { background: #1a2330; padding: 0.15rem 0.4rem; border-radius: 4px; }
+    pre { background: #121820; padding: 1rem; border-radius: 8px; overflow: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Module shell test · Phase 9</h1>
+  <p class="meta">Does not replace the monolith. Smoke-tests day / schedule / tags modules.</p>
+  <p id="status">Loading…</p>
+  <pre id="out"></pre>
+  <script src="js/boot.js"></script>
+  <script src="js/peptides/day.js"></script>
+  <script src="js/peptides/schedule.js"></script>
+  <script src="js/peptides/tags.js"></script>
+  <script>
+    (function () {
+      var status = document.getElementById('status');
+      var out = document.getElementById('out');
+      var lines = [];
+      function ok(m) { lines.push('OK  ' + m); }
+      function bad(m) { lines.push('ERR ' + m); }
+      try {
+        var D = window.FluxPeptides && window.FluxPeptides.day;
+        var S = window.FluxPeptides && window.FluxPeptides.schedule;
+        var T = window.FluxPeptides && window.FluxPeptides.tags;
+        if (!D) bad('day module missing'); else ok('day · todayPacific=' + D.todayPacific());
+        if (!S) bad('schedule module missing'); else ok('schedule · rule=' + S.takenTodayRule);
+        if (!T) bad('tags module missing'); else ok('tags · maxChips=' + T.maxChips);
+        var semax = { id: 'pep-semax5', name: 'Semax (5mg)', active: false, paused: false, startDate: '2026-11-23', endedAt: '2026-12-09T15:41:00.000Z', scheduleMode: '5on2off', cycleOnDays: 8, cycleOffDays: 19 };
+        var logs = [{ peptideId: 'pep-semax5', profileId: 'pep-semax5', status: 'taken', amount: 20, date: '2026-12-09T15:40:00.000Z', localDate: '2026-12-09' }];
+        var today = '2026-12-09';
+        var on = S && S.isScheduled(semax, today, { logs: logs, today: today, logDay: D.logDay });
+        var off = S && S.isScheduled(semax, '2026-12-10', { logs: logs, today: today, logDay: D.logDay });
+        if (on === true) ok('Semax inactive+taken today → scheduled'); else bad('Semax today expected true got ' + on);
+        if (off === false) ok('Semax tomorrow → not scheduled'); else bad('Semax tomorrow expected false got ' + off);
+        var lipoTags = T.normalizeList(['Lipotropic', 'Metabolic', 'Energy', 'Liver', 'Fat Metabolism', 'B12', 'SubQ']);
+        if (lipoTags.indexOf('SubQ') < 0) ok('Lipo route SubQ stripped: ' + lipoTags.join(', ')); else bad('SubQ should be stripped');
+        if (lipoTags.length <= 4) ok('Lipo chip cap ≤4: ' + lipoTags.length); else bad('cap failed');
+        status.className = lines.some(function (l) { return l.indexOf('ERR') === 0; }) ? 'err' : 'ok';
+        status.textContent = (status.className === 'ok' ? 'All checks passed' : 'Failures') + ' · FluxBoot ' + ((window.FluxBoot && window.FluxBoot.phase) || '');
+      } catch (e) {
+        status.className = 'err';
+        status.textContent = String(e);
+        lines.push(String(e));
+      }
+      out.textContent = lines.join('\n');
+    })();
+  </script>
+</body>
+</html>
