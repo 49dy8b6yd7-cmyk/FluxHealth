@@ -1,0 +1,9 @@
+# Privacy guard: never commit health data or canonical backups
+FLUX-HEALTH-BACKUP-*.json
+*BACKUP*ME*
+*BACKUP*JUANA*
+*BACKUP*MERGED*
+*.backup.json
+backups/
+private/
+.env
