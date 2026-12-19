@@ -1,0 +1,105 @@
+{
+  "sourceVersion": "2.01.91",
+  "sourceSha256": "b89a123cab005d95b4dda6127c57bca4e3b577ff8e71416efb069a71e3c38b81",
+  "usage": "Ordered extracted style blocks, not wired into the live monolith. Browser parity required before replacing embedded styles.",
+  "styles": [
+    {
+      "path": "01-flux-consolidated-css.css",
+      "styleId": "flux-consolidated-css",
+      "sha256": "9236b14d7991dee13f6ea7ef2ffbf1e4c8550b78d4a132c6c37825370a165df4",
+      "bytes": 150740,
+      "commentRedacted": false
+    },
+    {
+      "path": "02-flux-app-css.css",
+      "styleId": "flux-app-css",
+      "sha256": "c3262dcc8eba9cf8f1f76b6cfadf547d5cd66653eef68e180793fc8762e8a2ff",
+      "bytes": 158,
+      "commentRedacted": true
+    },
+    {
+      "path": "03-flux-detail-header-fix.css",
+      "styleId": "flux-detail-header-fix",
+      "sha256": "5a6df29433afd1f69c6c5f2a338444354a3fdb494aa45eb1595b17f18d0a9b5b",
+      "bytes": 4429,
+      "commentRedacted": false
+    },
+    {
+      "path": "04-flux-title-nowrap-force.css",
+      "styleId": "flux-title-nowrap-force",
+      "sha256": "a86942c1a5d36dcb256cfab4b24ee8a95d8efb8d42da178b4a818ea7715e6634",
+      "bytes": 423,
+      "commentRedacted": false
+    },
+    {
+      "path": "05-flux-detail-back-nobox.css",
+      "styleId": "flux-detail-back-nobox",
+      "sha256": "780a01843eb1d572083f37be69ada2acd8c0290f910ac4f799311e73c02b62c0",
+      "bytes": 487,
+      "commentRedacted": false
+    },
+    {
+      "path": "06-flux-detail-flush-top.css",
+      "styleId": "flux-detail-flush-top",
+      "sha256": "f8342650be9fa09467bd8b0f681f96dbffd2058f7ba5811f75af8eb8ac60b0d4",
+      "bytes": 397,
+      "commentRedacted": false
+    },
+    {
+      "path": "07-flux-dosing-static-gap.css",
+      "styleId": "flux-dosing-static-gap",
+      "sha256": "fda153018dc419a8d4d33229e1092adb41afdf72b24ca3e0bb42ee68866e70e1",
+      "bytes": 908,
+      "commentRedacted": false
+    },
+    {
+      "path": "08-flux-title-icon-tight.css",
+      "styleId": "flux-title-icon-tight",
+      "sha256": "b2e06cab8c14ffd8c677003978c7556ba0288b91d9afae3eb2a6b8716437abfe",
+      "bytes": 847,
+      "commentRedacted": false
+    },
+    {
+      "path": "09-flux-shared-tag-css.css",
+      "styleId": "flux-shared-tag-css",
+      "sha256": "0fe6747feb57913d858596c3787720ad28c4ac70ec4df416613d3c63a704875c",
+      "bytes": 659,
+      "commentRedacted": false
+    },
+    {
+      "path": "10-flux-tags-single-row.css",
+      "styleId": "flux-tags-single-row",
+      "sha256": "850fc3944ce6ea714f0d04a377a950d431015bdda78c297e123c87efc85b77f5",
+      "bytes": 1185,
+      "commentRedacted": false
+    },
+    {
+      "path": "11-flux-schedule-chips-onerow.css",
+      "styleId": "flux-schedule-chips-onerow",
+      "sha256": "340f6da7d24cb2aacb00069a2916f56625cae237760fee798c10da7bf2c997fa",
+      "bytes": 416,
+      "commentRedacted": false
+    },
+    {
+      "path": "12-flux-supply-pct-css.css",
+      "styleId": "flux-supply-pct-css",
+      "sha256": "78f9cfc3f93de007390a10173ca5e5b2fb0fdbf27c4f50bbe67a48b466e1b646",
+      "bytes": 408,
+      "commentRedacted": false
+    },
+    {
+      "path": "13-flux-final-layout-v130.css",
+      "styleId": "flux-final-layout-v130",
+      "sha256": "a3ec656827d874f3db4b4634eac76ee0c21f64e6832714cd0a47f637d7fe52d9",
+      "bytes": 29940,
+      "commentRedacted": true
+    },
+    {
+      "path": "14-flux-final-layout.css",
+      "styleId": "flux-final-layout",
+      "sha256": "16d37084b7f17c0afc6abff5264f4ac3aa9bfee94f26a4fc2d952807546011f4",
+      "bytes": 73796,
+      "commentRedacted": false
+    }
+  ]
+}

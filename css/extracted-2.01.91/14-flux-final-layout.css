@@ -1,0 +1,2257 @@
+
+/* Extracted from monolith Phase 8 · flux-final-layout */
+
+/* Single trailing layout sheet — name flush higher, uniform TOD/kebab, peeps density */
+.pcx-card {
+  position: relative !important;
+  padding-top: 8px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+/* Plan-bracket (Mito / AS NEEDED): slightly more top pad for ::before label, name still tight under it */
+.pcx-card.flux-plan-bracket {
+  padding-top: 9px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+/* Name: uniform, sit higher — zero top margin/padding on all Active cards */
+.pcx-card .flux-peptide-touch-name,
+.pcx-card button.flux-peptide-touch-name,
+.pcx-card .pcx-name-row,
+.pcx-card button.pcx-card-name {
+  font-size: 16px !important;
+  line-height: 1.12 !important;
+  margin-top: 0 !important;
+  margin-bottom: 1px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket .pcx-name-row,
+.pcx-card.flux-plan-bracket button.pcx-card-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card[data-plan="AS NEEDED"] .flux-peptide-touch-name {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  margin-bottom: 1px !important;
+}
+/* Sun/moon + kebab: same top band on ALL cards (plan-bracket and normal) */
+.pcx-kebab {
+  position: absolute !important;
+  top: 6px !important;
+  right: 6px !important;
+  width: 32px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 6 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.pcx-tod-icon.flux-tod-corner,
+.pcx-card > .flux-tod-corner,
+.pcx-card > .pcx-tod-icon,
+.pcx-card .flux-tod-corner,
+.pcx-card .pcx-tod-icon {
+  position: absolute !important;
+  top: 6px !important;
+  right: 38px !important;
+  left: auto !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+}
+.pcx-card.flux-plan-bracket .pcx-kebab,
+.pcx-card.plan-asneeded .pcx-kebab,
+.pcx-card[data-plan="AS NEEDED"] .pcx-kebab {
+  top: 6px !important;
+}
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon,
+.pcx-card.plan-asneeded .flux-tod-corner,
+.pcx-card[data-plan="AS NEEDED"] .flux-tod-corner {
+  top: 6px !important;
+  right: 38px !important;
+}
+/* Blend subtitle tight under name */
+.pcx-blend-sub {
+  margin-top: 0 !important;
+  margin-bottom: 1px !important;
+  line-height: 1.15 !important;
+  font-size: 10px !important;
+  opacity: 0.85 !important;
+  display: block !important;
+}
+/* Tags + peeps density */
+.pcx-card .pcx-tags {
+  flex-wrap: wrap !important;
+  overflow: hidden !important;
+  max-width: 100% !important;
+  gap: 3px !important;
+  margin-top: 2px !important;
+  margin-bottom: 2px !important;
+}
+.pcx-card .pcx-tags span, .pcx-card .pcx-tags .pcx-chip, .pcx-tags span {
+  font-size: 9px !important;
+  padding: 2px 6px !important;
+  line-height: 1.15 !important;
+  border-radius: 4px !important;
+}
+.pcx-card .pcx-peps {
+  margin-top: 2px !important;
+}
+.pcx-card .pcx-peps > div {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  min-height: 16px !important;
+  padding: 1px 0 !important;
+}
+.pcx-card .pcx-peps > div > div:first-child {
+  flex: 0 0 52px !important;
+  min-width: 52px !important;
+  max-width: 52px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  font-weight: 800 !important;
+  font-size: 9px !important;
+}
+.pcx-card .pcx-peps .pcx-cur-oneline,
+.pcx-card .pcx-peps > div > div:last-child {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.01em !important;
+}
+/* Last-vial / vial tags */
+.pcx-card.flux-last-vial {
+  box-shadow: inset 0 0 0 3px rgba(255,59,92,.85), 0 0 18px rgba(255,59,92,.22) !important;
+  border-color: rgba(255,59,92,.55) !important;
+}
+.pcx-card.flux-last-vial.flux-plan-bracket {
+  box-shadow: inset 0 0 0 3px rgba(255,59,92,.8), 0 0 18px rgba(0,229,255,.18) !important;
+}
+.pcx-vial-expire { display: none !important; }
+.pcx-vial-tags { margin: 0 0 4px 0 !important; }
+.pcx-vial-tag { font-size: 8px !important; line-height: 1.2 !important; }
+.pcx-nasal-log-wrap { margin-top: 4px !important; }
+.pcx-nasal-log { min-width: 52px !important; }
+/* Hide residual vial expire under name that pushes layout */
+.pcx-card .pcx-vial-expire { display: none !important; margin: 0 !important; padding: 0 !important; }
+
+/* v19961b — moon/kebab absolute band lock */
+.pcx-card .pcx-kebab,
+.pcx-card.flux-plan-bracket .pcx-kebab {
+  top: 6px !important;
+  right: 6px !important;
+}
+.pcx-card .flux-tod-corner,
+.pcx-card .pcx-tod-icon,
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon {
+  top: 6px !important;
+  right: 38px !important;
+}
+/* NAD+/long CURRENT: allow slightly smaller value font before clip */
+.pcx-card .pcx-peps .pcx-cur-oneline {
+  font-size: 10.5px !important;
+  letter-spacing: 0 !important;
+}
+
+
+/* PWA standalone: dock fills bottom edge — safe-area is INSIDE dock, not a black gap below */
+@supports (padding: max(0px)) {
+  .dock-wrap{
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    z-index: 220 !important;
+    display: flex !important;
+    justify-content: center !important;
+    padding: 0 12px 0 !important; /* no safe-area on wrap — eliminates black gap under dock */
+    box-sizing: border-box !important;
+    pointer-events: none !important;
+    background: transparent !important;
+  }
+  .dock-wrap .dock,
+  .dock{
+    pointer-events: auto !important;
+    margin-bottom: 0 !important;
+    /* Extend dock chrome into home-indicator zone */
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+}
+@media all and (display-mode: standalone) {
+  .dock-wrap{
+    padding-bottom: 0 !important;
+    bottom: 0 !important;
+  }
+  .dock-wrap .dock,
+  .dock{
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+  html, body, #root, .app {
+    min-height: 100% !important;
+    min-height: 100dvh !important;
+    min-height: -webkit-fill-available !important;
+    background: #030308 !important;
+  }
+}
+/* iOS home-screen PWA (Safari does not always set display-mode) */
+html.flux-standalone .dock-wrap,
+body.flux-standalone .dock-wrap {
+  padding-bottom: 0 !important;
+  bottom: 0 !important;
+}
+html.flux-standalone .dock-wrap .dock,
+body.flux-standalone .dock-wrap .dock,
+html.flux-standalone .dock,
+body.flux-standalone .dock {
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+
+
+/* Oxytocin / as-needed name flush under plan bracket — uniform with Reta */
+#flux-final-layout .plan-bracket,
+.plan-bracket,
+.pcx-card.plan-bracket,
+.flux-plan-bracket {
+  padding-top: 4px !important;
+}
+#flux-final-layout .pcx-card .pcx-name,
+.pcx-card .pcx-name,
+.peptide-rebuild-card .pcx-name,
+.as-needed .pcx-name {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  line-height: 1.15 !important;
+}
+
+
+
+
+
+/* === v1.99.75 SUPERSEDING Active top-band + Home FASTED (must be last CSS) === */
+.pcx-card {
+  position: relative !important;
+  padding: 12px 12px 10px !important;
+  box-sizing: border-box !important;
+}
+.pcx-card.flux-plan-bracket,
+.flux-plan-bracket.pcx-card,
+.pcx-card.plan-asneeded {
+  padding-top: 4px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+/* Name — identical baseline on every Active card */
+.pcx-card > .flux-peptide-touch-name,
+.pcx-card .flux-peptide-touch-name {
+  display: block !important;
+  width: calc(100% - 72px) !important;
+  max-width: calc(100% - 72px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: "Orbitron","Space Grotesk",system-ui,sans-serif !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.01em !important;
+  text-align: left !important;
+  color: #fff !important;
+}
+.pcx-card > .flux-peptide-touch-name > span,
+.pcx-card .flux-peptide-touch-name > span {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+/* Blend sub under name only */
+.pcx-card .pcx-blend-sub {
+  display: block !important;
+  width: calc(100% - 72px) !important;
+  margin: 4px 0 0 0 !important;
+  padding: 0 !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  opacity: 0.85 !important;
+}
+/* Beat the global .pcx-tod-icon { position:static } rule on Active cards */
+.pcx-card .pcx-tod-icon,
+.pcx-card .flux-tod-corner,
+.pcx-card > .pcx-tod-icon,
+.pcx-card > .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon,
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.plan-asneeded .pcx-tod-icon,
+.pcx-card.plan-asneeded .flux-tod-corner {
+  position: absolute !important;
+  top: 10px !important;
+  right: 36px !important;
+  left: auto !important;
+  margin: 0 !important;
+  margin-left: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  line-height: 1 !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+  float: none !important;
+}
+.pcx-card .pcx-kebab,
+.pcx-card > .pcx-kebab,
+.pcx-card.flux-plan-bracket .pcx-kebab,
+.pcx-card.plan-asneeded .pcx-kebab {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  left: auto !important;
+  margin: 0 !important;
+  z-index: 7 !important;
+}
+/* Vial tags must not push name — keep tags in flow but name stays after */
+.pcx-card .pcx-vial-tags {
+  margin: 0 72px 6px 0 !important;
+}
+
+
+
+/* === v1.99.80 SUPERSEDING — revert unsolicited RUN-OUT move; keep requested header fixes ===
+   RULE BROKEN in 1.99.79: only-explicit-user-requests — RUN-OUT was moved without a user request.
+   RUN-OUT / .pcx-vial-tags restored to in-flow (pre-1.99.78 behavior).
+   Kept (user-requested): sun/moon fixed rightmost slots; name band uniformity; Cycle ledger card.
+*/
+.pcx-card {
+  position: relative !important;
+  padding: 14px 12px 10px !important;
+  box-sizing: border-box !important;
+}
+.pcx-card.flux-plan-bracket,
+.flux-plan-bracket.pcx-card,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"],
+.pcx-card.plan-bracket {
+  padding: 4px 12px 10px !important;
+  padding-top: 4px !important;
+}
+.pcx-card > .flux-peptide-touch-name,
+.pcx-card .flux-peptide-touch-name,
+.pcx-card button.flux-peptide-touch-name,
+.pcx-card .pcx-name-row,
+.pcx-card button.pcx-card-name,
+.pcx-card .pcx-name {
+  display: block !important;
+  width: calc(100% - 72px) !important;
+  max-width: calc(100% - 72px) !important;
+  margin: 0 0 3px 0 !important;
+  padding: 0 !important;
+  font-family: "Orbitron","Space Grotesk",system-ui,sans-serif !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.01em !important;
+  text-align: left !important;
+  color: #fff !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+.pcx-card > .flux-peptide-touch-name > span,
+.pcx-card .flux-peptide-touch-name > span {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.pcx-card .pcx-blend-sub {
+  display: block !important;
+  width: calc(100% - 72px) !important;
+  margin: 3px 0 4px 0 !important;
+  padding: 0 !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+  opacity: 0.85 !important;
+}
+.pcx-card .pcx-tags {
+  margin-top: 2px !important;
+  margin-bottom: 4px !important;
+  gap: 4px !important;
+}
+/* RUN-OUT RESTORED — in flow, does not use absolute border placement (user did not request that) */
+.pcx-card .pcx-vial-tags {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  margin: 0 72px 4px 0 !important;
+  padding: 0 !important;
+  max-width: calc(100% - 72px) !important;
+  z-index: auto !important;
+}
+.pcx-card .pcx-vial-tag {
+  font-size: 8px !important;
+  line-height: 1.2 !important;
+}
+.pcx-card .pcx-vial-expire { display: none !important; margin: 0 !important; padding: 0 !important; }
+
+.pcx-card .pcx-kebab,
+.pcx-card > .pcx-kebab,
+.pcx-card.flux-plan-bracket .pcx-kebab,
+.pcx-card.plan-asneeded .pcx-kebab {
+  position: absolute !important;
+  top: 10px !important;
+  right: 8px !important;
+  left: auto !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 7 !important;
+}
+/* Sun/moon — fixed slots; solo icon = rightmost (moon) slot */
+.pcx-card .pcx-tod-icon,
+.pcx-card .flux-tod-corner,
+.pcx-card > .pcx-tod-icon,
+.pcx-card > .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon,
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.plan-asneeded .pcx-tod-icon,
+.pcx-card.plan-asneeded .flux-tod-corner {
+  position: absolute !important;
+  top: 10px !important;
+  right: 40px !important;
+  left: auto !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 4px !important;
+  line-height: 1 !important;
+  font-size: 15px !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+  float: none !important;
+  box-sizing: border-box !important;
+}
+.pcx-card .pcx-tod-icon .tod-sun,
+.pcx-card .pcx-tod-icon .tod-moon,
+.pcx-card .flux-tod-corner .tod-sun,
+.pcx-card .flux-tod-corner .tod-moon {
+  display: inline-flex !important;
+  width: 16px !important;
+  height: 28px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 16px !important;
+}
+.pcx-card.flux-plan-bracket::before,
+.flux-plan-bracket::before {
+  position: absolute !important;
+  top: -8px !important;
+  left: 12px !important;
+  z-index: 3 !important;
+}
+.hist-section-card {
+  border: 1px solid rgba(0,229,255,.22) !important;
+  border-radius: 12px !important;
+  background: rgba(8,12,22,.72) !important;
+}
+.hist-section-toggle { font-family: inherit !important; }
+details.peptide-rebuild-card,
+details.hist-completed-vials {
+  border: 1px solid rgba(0,229,255,.22) !important;
+  border-radius: 12px !important;
+  background: rgba(8,12,22,.72) !important;
+  margin-bottom: 10px !important;
+}
+details.peptide-rebuild-card > summary {
+  list-style: none !important;
+  cursor: pointer !important;
+  padding: 12px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.1em !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+}
+details.peptide-rebuild-card > summary::-webkit-details-marker { display: none !important; }
+
+
+
+
+/* === v1.99.83 TIGHT plan-label → name (AS NEEDED / MITO) — ONLY this gap ===
+   Cause: plan ::before at top:-8px + card padding-top 12–16px left a visible dead band
+   under AS NEEDED / MITO RESET. Name must sit immediately under the label.
+*/
+.pcx-card.flux-plan-bracket,
+.flux-plan-bracket.pcx-card,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"],
+.pcx-card.plan-bracket,
+.pcx-card.plan-mito {
+  padding-top: 4px !important;
+}
+.pcx-card.flux-plan-bracket > .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded > .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card[data-plan="AS NEEDED"] .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket > .pcx-name,
+.pcx-card.flux-plan-bracket .pcx-name,
+.pcx-card.plan-asneeded .pcx-name,
+.pcx-card.flux-plan-bracket button.flux-peptide-touch-name,
+.pcx-card.plan-asneeded button.flux-peptide-touch-name {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  margin-bottom: 2px !important;
+}
+/* Keep ::before on the border; do not push content down for it */
+.pcx-card.flux-plan-bracket::before,
+.flux-plan-bracket::before,
+.pcx-card.plan-asneeded::before {
+  position: absolute !important;
+  top: -7px !important;
+  left: 12px !important;
+  line-height: 1 !important;
+  z-index: 3 !important;
+}
+
+
+/* v1.99.83b — ::before must NOT inherit summary padding; tight label only */
+.pcx-card.flux-plan-bracket::before,
+.flux-plan-bracket::before,
+.pcx-card.plan-asneeded::before,
+.pcx-card.plan-mito::before {
+  content: attr(data-plan) !important;
+  position: absolute !important;
+  top: -7px !important;
+  left: 12px !important;
+  margin: 0 !important;
+  padding: 0 6px !important;
+  line-height: 1.1 !important;
+  font-size: 9px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  font-weight: 800 !important;
+  z-index: 3 !important;
+  background: #0a0a14 !important;
+  box-sizing: border-box !important;
+}
+.pcx-card.flux-plan-bracket,
+.flux-plan-bracket.pcx-card,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"],
+.pcx-card.plan-bracket,
+.pcx-card.plan-mito {
+  padding-top: 4px !important;
+}
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card[data-plan="AS NEEDED"] .flux-peptide-touch-name {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+
+/* === v1.99.84 — slight space under plan label; sun+kebab same line, tight gap === */
+/* Slight space (not gap, not flush): plan-bracket name band */
+.pcx-card.flux-plan-bracket,
+.flux-plan-bracket.pcx-card,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"],
+.pcx-card.plan-bracket,
+.pcx-card.plan-mito {
+  padding-top: 8px !important;
+}
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card[data-plan="AS NEEDED"] .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket button.flux-peptide-touch-name,
+.pcx-card.plan-asneeded button.flux-peptide-touch-name {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  line-height: 1.2 !important;
+}
+/* Sun + kebab: identical top + height → same center line; sun tight to kebab */
+.pcx-card .pcx-kebab,
+.pcx-card > .pcx-kebab,
+.pcx-card.flux-plan-bracket .pcx-kebab,
+.pcx-card.plan-asneeded .pcx-kebab {
+  position: absolute !important;
+  top: 8px !important;
+  right: 6px !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 7 !important;
+}
+.pcx-card .pcx-tod-icon,
+.pcx-card .flux-tod-corner,
+.pcx-card > .pcx-tod-icon,
+.pcx-card > .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon,
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.plan-asneeded .pcx-tod-icon,
+.pcx-card.plan-asneeded .flux-tod-corner {
+  position: absolute !important;
+  top: 8px !important;
+  right: 34px !important; /* 6 kebab + 28 width + 0 gap → sit tight left of kebab */
+  left: auto !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 2px !important;
+  line-height: 1 !important;
+  font-size: 15px !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+
+
+/* === v1.99.85 — left edge = AS NEEDED "A"; sun/moon+kebab tight top-right corner === */
+/* Shared left gutter: label, name, tags all start at 12px */
+.pcx-card.flux-plan-bracket,
+.flux-plan-bracket.pcx-card,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"],
+.pcx-card.plan-bracket,
+.pcx-card.plan-mito {
+  padding-top: 8px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+.pcx-card.flux-plan-bracket::before,
+.flux-plan-bracket::before,
+.pcx-card.plan-asneeded::before,
+.pcx-card.plan-mito::before {
+  left: 12px !important;
+  top: -7px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+}
+/* Name + tags flush to same 12px left as the "A" */
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card[data-plan="AS NEEDED"] .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket .pcx-name,
+.pcx-card.plan-asneeded .pcx-name,
+.pcx-card.flux-plan-bracket button.flux-peptide-touch-name,
+.pcx-card.plan-asneeded button.flux-peptide-touch-name {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  text-align: left !important;
+}
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags,
+.pcx-card[data-plan="AS NEEDED"] .pcx-tags,
+.pcx-card.flux-plan-bracket .pcx-blend-sub,
+.pcx-card.plan-asneeded .pcx-blend-sub {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+/* ALL Active cards: sun/moon + kebab — top-right corner, mirrored to left gutter */
+.pcx-card .pcx-kebab,
+.pcx-card > .pcx-kebab,
+.pcx-card.flux-plan-bracket .pcx-kebab,
+.pcx-card.plan-asneeded .pcx-kebab {
+  position: absolute !important;
+  top: 4px !important;
+  right: 4px !important;
+  width: 26px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 7 !important;
+}
+/* Icon group ends 2px left of kebab (right: 4+26+2 = 32) */
+.pcx-card .pcx-tod-icon,
+.pcx-card .flux-tod-corner,
+.pcx-card > .pcx-tod-icon,
+.pcx-card > .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon,
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.plan-asneeded .pcx-tod-icon,
+.pcx-card.plan-asneeded .flux-tod-corner {
+  position: absolute !important;
+  top: 4px !important;
+  right: 32px !important;
+  left: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 48px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 2px !important;
+  line-height: 1 !important;
+  font-size: 14px !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+.pcx-card .pcx-tod-icon .tod-sun,
+.pcx-card .pcx-tod-icon .tod-moon,
+.pcx-card .flux-tod-corner .tod-sun,
+.pcx-card .flux-tod-corner .tod-moon {
+  display: inline-flex !important;
+  width: 14px !important;
+  height: 26px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+
+/* === v1.99.86 — name/tags align to letter A; tags slight space; sun ON the line by kebab ===
+   AUDIT: audit-all-permanent-rules-every-modifying-pass, only-explicit-user-requests,
+   permanent-operating-law-no-deviation, name-sun-moon-same-line, css-final-layout-single-layer.
+   Scope ONLY: left align to A, tag spacing under name, sun position to the inter-icon line.
+*/
+/* Letter A starts at 12px (::before left) + 6px (::before pad) = 18px from border.
+   Content box starts at 12px (card pad). Add 6px so name/tags text starts at 18px = A. */
+.pcx-card.flux-plan-bracket,
+.flux-plan-bracket.pcx-card,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"],
+.pcx-card.plan-bracket,
+.pcx-card.plan-mito {
+  padding-top: 8px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+.pcx-card.flux-plan-bracket::before,
+.flux-plan-bracket::before,
+.pcx-card.plan-asneeded::before,
+.pcx-card.plan-mito::before {
+  left: 12px !important;
+  top: -7px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+}
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card[data-plan="AS NEEDED"] .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket .pcx-name,
+.pcx-card.plan-asneeded .pcx-name,
+.pcx-card.flux-plan-bracket button.flux-peptide-touch-name,
+.pcx-card.plan-asneeded button.flux-peptide-touch-name {
+  margin: 0 !important;
+  padding: 0 0 0 6px !important; /* +6px → text left edge = letter A */
+  text-align: left !important;
+}
+/* Tags / Flexible: slight space under name (Wolverine-sub style), same left as A */
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags,
+.pcx-card[data-plan="AS NEEDED"] .pcx-tags {
+  margin: 6px 0 4px 0 !important;
+  padding-left: 6px !important;
+}
+.pcx-card.flux-plan-bracket .pcx-blend-sub,
+.pcx-card.plan-asneeded .pcx-blend-sub {
+  margin: 4px 0 4px 0 !important;
+  padding-left: 6px !important;
+}
+/* Flexible row under tags if separate */
+.pcx-card.flux-plan-bracket .pcx-flex-row,
+.pcx-card.plan-asneeded .pcx-flex-row,
+.pcx-card.flux-plan-bracket [class*="flexible"],
+.pcx-card.plan-asneeded [class*="Flexible"] {
+  margin-top: 4px !important;
+  padding-left: 6px !important;
+}
+
+/* Sun ON the line between old sun and kebab — right edge of icon = 2px left of kebab */
+.pcx-card .pcx-kebab,
+.pcx-card > .pcx-kebab,
+.pcx-card.flux-plan-bracket .pcx-kebab,
+.pcx-card.plan-asneeded .pcx-kebab {
+  position: absolute !important;
+  top: 4px !important;
+  right: 4px !important;
+  width: 26px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 7 !important;
+}
+/* right: 28px → group ends 2px from kebab left (4+26=30). Solo sun sits at that line. */
+.pcx-card .pcx-tod-icon,
+.pcx-card .flux-tod-corner,
+.pcx-card > .pcx-tod-icon,
+.pcx-card > .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon,
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.plan-asneeded .pcx-tod-icon,
+.pcx-card.plan-asneeded .flux-tod-corner {
+  position: absolute !important;
+  top: 4px !important;
+  right: 28px !important;
+  left: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 36px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 1px !important;
+  line-height: 1 !important;
+  font-size: 14px !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+.pcx-card .pcx-tod-icon .tod-sun,
+.pcx-card .pcx-tod-icon .tod-moon,
+.pcx-card .flux-tod-corner .tod-sun,
+.pcx-card .flux-tod-corner .tod-moon {
+  display: inline-flex !important;
+  width: 14px !important;
+  height: 26px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+
+/* === v1.99.87 — uniform card column: left edge = letter A, right edge clears kebab ===
+   AUDIT: audit-all-permanent-rules-every-modifying-pass | only-explicit-user-requests |
+   permanent-operating-law-no-deviation | name-sun-moon-same-line | css-final-layout-single-layer
+   Scope: every interior row of plan-bracket / as-needed Active cards shares one left + right gutter.
+*/
+.pcx-card.flux-plan-bracket,
+.flux-plan-bracket.pcx-card,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"],
+.pcx-card.plan-bracket,
+.pcx-card.plan-mito {
+  padding: 8px 12px 10px 12px !important;
+  box-sizing: border-box !important;
+}
+/* Letter A at 18px from border. Content column starts at 18px (12 pad + 6 inset). */
+.pcx-card.flux-plan-bracket > *,
+.pcx-card.plan-asneeded > *,
+.pcx-card[data-plan="AS NEEDED"] > *,
+.flux-plan-bracket.pcx-card > * {
+  box-sizing: border-box !important;
+}
+/* Shared content column — name, tags, chips, peps/stats, log CTA */
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card[data-plan="AS NEEDED"] .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket .pcx-name,
+.pcx-card.plan-asneeded .pcx-name,
+.pcx-card.flux-plan-bracket button.flux-peptide-touch-name,
+.pcx-card.plan-asneeded button.flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags,
+.pcx-card.flux-plan-bracket .pcx-blend-sub,
+.pcx-card.plan-asneeded .pcx-blend-sub,
+.pcx-card.flux-plan-bracket .pcx-peps,
+.pcx-card.plan-asneeded .pcx-peps,
+.pcx-card.flux-plan-bracket .pcx-chip,
+.pcx-card.plan-asneeded .pcx-chip,
+.pcx-card.flux-plan-bracket .pcx-chips,
+.pcx-card.plan-asneeded .pcx-chips {
+  margin-left: 0 !important;
+  padding-left: 6px !important;   /* +6 → 18px = A */
+  padding-right: 40px !important; /* clears sun+kebab column (right 4+26+~10) */
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+/* Chip rows / Flexible: same column, slight space under tags */
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags {
+  margin-top: 6px !important;
+  margin-bottom: 4px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+}
+.pcx-card.flux-plan-bracket .pcx-chip,
+.pcx-card.plan-asneeded .pcx-chip {
+  margin-top: 4px !important;
+}
+/* Stats block (CURRENT/NEXT/CYCLE/RUN) */
+.pcx-card.flux-plan-bracket .pcx-peps,
+.pcx-card.plan-asneeded .pcx-peps {
+  margin-top: 6px !important;
+  margin-bottom: 6px !important;
+}
+.pcx-card.flux-plan-bracket .pcx-peps > div,
+.pcx-card.plan-asneeded .pcx-peps > div,
+.pcx-card.flux-plan-bracket .pcx-cur-oneline,
+.pcx-card.plan-asneeded .pcx-cur-oneline {
+  padding-left: 0 !important; /* already inset via parent .pcx-peps */
+  margin-left: 0 !important;
+}
+/* Log CTA (AS NEEDED · TAP TO LOG) — same column */
+.pcx-card.flux-plan-bracket [class*="log"],
+.pcx-card.plan-asneeded [class*="log"],
+.pcx-card.flux-plan-bracket button.btn-full,
+.pcx-card.plan-asneeded button.btn-full,
+.pcx-card.flux-plan-bracket .btn.btn-pink,
+.pcx-card.plan-asneeded .btn.btn-pink {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+/* Any direct child div/button that is content (not absolute icons) */
+.pcx-card.flux-plan-bracket > div:not(.pcx-tod-icon):not(.flux-tod-corner):not(.pcx-kebab),
+.pcx-card.plan-asneeded > div:not(.pcx-tod-icon):not(.flux-tod-corner):not(.pcx-kebab),
+.pcx-card.flux-plan-bracket > button:not(.pcx-kebab),
+.pcx-card.plan-asneeded > button:not(.pcx-kebab) {
+  padding-left: 6px !important;
+  padding-right: 40px !important;
+  box-sizing: border-box !important;
+}
+/* Name still flush under label vertically */
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+/* Keep ::before A at 12px+6pad */
+.pcx-card.flux-plan-bracket::before,
+.flux-plan-bracket::before,
+.pcx-card.plan-asneeded::before {
+  left: 12px !important;
+  top: -7px !important;
+  padding: 0 6px !important;
+}
+/* Icons stay in corner — not part of content column */
+.pcx-card .pcx-kebab {
+  top: 4px !important;
+  right: 4px !important;
+  width: 26px !important;
+  height: 26px !important;
+}
+.pcx-card .pcx-tod-icon,
+.pcx-card .flux-tod-corner {
+  top: 4px !important;
+  right: 28px !important;
+  height: 26px !important;
+  justify-content: flex-end !important;
+}
+
+
+/* === v1.99.88 — AS NEEDED + TAP TO LOG align to CURRENT-RUN box; tighten name/tags/Flexible; sun=kebab=name line ===
+   AUDIT: audit-all-permanent-rules-every-modifying-pass | only-explicit-user-requests |
+   permanent-operating-law-no-deviation | name-sun-moon-same-line | css-final-layout-single-layer
+*/
+/* Shared horizontal column: 12px left, 12px right (icons absolute outside content) */
+.pcx-card.flux-plan-bracket,
+.flux-plan-bracket.pcx-card,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"],
+.pcx-card.plan-bracket,
+.pcx-card.plan-mito {
+  padding: 10px 12px 10px 12px !important;
+  box-sizing: border-box !important;
+}
+/* AS NEEDED border label — same left edge as CURRENT-RUN (.pcx-peps) box */
+.pcx-card.flux-plan-bracket::before,
+.flux-plan-bracket::before,
+.pcx-card.plan-asneeded::before,
+.pcx-card.plan-mito::before {
+  left: 12px !important;
+  top: -7px !important;
+  margin: 0 !important;
+  padding: 0 6px !important;
+}
+/* Name slightly lower, tight to tags/Flexible */
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card[data-plan="AS NEEDED"] .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket button.flux-peptide-touch-name,
+.pcx-card.plan-asneeded button.flux-peptide-touch-name {
+  margin: 2px 0 2px 0 !important;
+  padding: 0 !important;
+  padding-right: 40px !important;
+  line-height: 1.2 !important;
+}
+/* Tags tight under name */
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags {
+  margin: 2px 0 2px 0 !important;
+  padding: 0 !important;
+  padding-right: 40px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+}
+/* Flexible chip tight under tags */
+.pcx-card.flux-plan-bracket .pcx-chip,
+.pcx-card.plan-asneeded .pcx-chip {
+  margin: 2px 0 4px 0 !important;
+  padding-left: 0 !important;
+}
+/* CURRENT-RUN box — reference column */
+.pcx-card.flux-plan-bracket .pcx-peps,
+.pcx-card.plan-asneeded .pcx-peps {
+  margin: 6px 0 8px 0 !important;
+  padding: 4px 8px !important;
+  padding-right: 8px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+/* Kill prior 6px left / 40px right that shifted rows off the box */
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags,
+.pcx-card.flux-plan-bracket .pcx-blend-sub,
+.pcx-card.plan-asneeded .pcx-blend-sub,
+.pcx-card.flux-plan-bracket .pcx-chip,
+.pcx-card.plan-asneeded .pcx-chip {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+.pcx-card.flux-plan-bracket > div:not(.pcx-tod-icon):not(.flux-tod-corner):not(.pcx-kebab),
+.pcx-card.plan-asneeded > div:not(.pcx-tod-icon):not(.flux-tod-corner):not(.pcx-kebab),
+.pcx-card.flux-plan-bracket > button:not(.pcx-kebab),
+.pcx-card.plan-asneeded > button:not(.pcx-kebab) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+/* TAP TO LOG box — exact same horizontal footprint as CURRENT-RUN (.pcx-peps) */
+.pcx-card.flux-plan-bracket .pcx-peps + *,
+.pcx-card.plan-asneeded .pcx-peps + *,
+.pcx-card.flux-plan-bracket a.btn,
+.pcx-card.plan-asneeded a.btn,
+.pcx-card.flux-plan-bracket button.btn,
+.pcx-card.plan-asneeded button.btn,
+.pcx-card.flux-plan-bracket [class*="tap"],
+.pcx-card.plan-asneeded [class*="tap"] {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+/* Name line ≈ center of sun/kebab: padding-top 10 → name ~2px in → center ~12px; icons top 4 height 26 → center 17.
+   Drop icons to top: 6 so center ~19 closer to name after name lower; better: top 8 center 21 with name lower. */
+.pcx-card .pcx-kebab,
+.pcx-card > .pcx-kebab,
+.pcx-card.flux-plan-bracket .pcx-kebab,
+.pcx-card.plan-asneeded .pcx-kebab {
+  position: absolute !important;
+  top: 10px !important;
+  right: 4px !important;
+  width: 26px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 7 !important;
+}
+.pcx-card .pcx-tod-icon,
+.pcx-card .flux-tod-corner,
+.pcx-card > .pcx-tod-icon,
+.pcx-card > .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon,
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.plan-asneeded .pcx-tod-icon,
+.pcx-card.plan-asneeded .flux-tod-corner {
+  position: absolute !important;
+  top: 10px !important;
+  right: 28px !important;
+  left: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 36px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 1px !important;
+  line-height: 1 !important;
+  font-size: 14px !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+
+
+/* === v1.99.89 — fix Flexible gap I created; restore TAP TO LOG box padding ===
+   HOW THE GAP HAPPENED (honest):
+   - 1.99.87/88 applied blanket rules on `.pcx-card.plan-asneeded > div` and `.pcx-chip`
+     that fought each other (margin-top 6px on tags, margin 2px on chips, and zeroing
+     padding on ALL direct children). That left an empty band between `.pcx-tags` and
+     `.pcx-chips` (Flexible lives in `.pcx-chips`, not as a lone chip).
+   - TAP TO LOG is `.pcx-next` with designed padding 10px 12px. The same `> div/button`
+     zero-padding rules stripped that, so the text sat hard against the box edges
+     and looked smashed.
+
+   FIX: target only `.pcx-chips` (tight under tags) and restore `.pcx-next` padding.
+*/
+.pcx-card.flux-plan-bracket,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"] {
+  padding: 10px 12px 10px 12px !important;
+}
+/* Tight vertical: name → tags → Flexible chips → stats */
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket button.flux-peptide-touch-name,
+.pcx-card.plan-asneeded button.flux-peptide-touch-name {
+  margin: 2px 0 0 0 !important;
+  padding: 0 36px 0 0 !important;
+  line-height: 1.2 !important;
+}
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags {
+  margin: 4px 0 0 0 !important;
+  padding: 0 !important;
+  gap: 4px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+}
+/* Flexible is inside .pcx-chips — this is the gap culprit; force tight */
+.pcx-card.flux-plan-bracket .pcx-chips,
+.pcx-card.plan-asneeded .pcx-chips {
+  margin: 4px 0 6px 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  min-height: 0 !important;
+}
+.pcx-card.flux-plan-bracket .pcx-chips .pcx-chip,
+.pcx-card.plan-asneeded .pcx-chips .pcx-chip {
+  margin: 0 !important;
+}
+/* CURRENT-RUN box */
+.pcx-card.flux-plan-bracket .pcx-peps,
+.pcx-card.plan-asneeded .pcx-peps {
+  margin: 4px 0 8px 0 !important;
+  padding: 4px 8px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+/* TAP TO LOG (.pcx-next) — restore real padding, same width as CURRENT-RUN */
+.pcx-card.flux-plan-bracket .pcx-next,
+.pcx-card.plan-asneeded .pcx-next,
+.pcx-card .pcx-next {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  margin-top: 0 !important;
+  padding: 12px 14px !important;
+  box-sizing: border-box !important;
+  border-radius: 8px !important;
+  text-align: left !important;
+  gap: 8px !important;
+}
+.pcx-card .pcx-next > div {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.pcx-card .pcx-next small {
+  display: block !important;
+  font-size: 9px !important;
+  letter-spacing: 0.14em !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.pcx-card .pcx-next b {
+  display: block !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.pcx-card .pcx-next i {
+  flex: 0 0 auto !important;
+  font-style: normal !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  padding: 0 0 0 8px !important;
+}
+/* Undo destructive blanket zero-padding on all direct children from 1.99.87/88 */
+.pcx-card.flux-plan-bracket > div:not(.pcx-tod-icon):not(.flux-tod-corner):not(.pcx-kebab),
+.pcx-card.plan-asneeded > div:not(.pcx-tod-icon):not(.flux-tod-corner):not(.pcx-kebab),
+.pcx-card.flux-plan-bracket > button:not(.pcx-kebab),
+.pcx-card.plan-asneeded > button:not(.pcx-kebab) {
+  padding-left: unset !important;
+  padding-right: unset !important;
+}
+/* Keep sun/kebab on name band */
+.pcx-card .pcx-kebab {
+  top: 10px !important;
+  right: 4px !important;
+  width: 26px !important;
+  height: 26px !important;
+}
+.pcx-card .pcx-tod-icon,
+.pcx-card .flux-tod-corner {
+  top: 10px !important;
+  right: 28px !important;
+  height: 26px !important;
+  justify-content: flex-end !important;
+}
+
+
+/* === v1.99.90 — REAL Flexible gap fix: empty cycle-status div was between tags and chips ===
+   FULL RULE AUDIT: all 36 active permanent rules listed in changelog this pass.
+*/
+.pcx-card .pcx-peps:empty { display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important; }
+.pcx-card.flux-plan-bracket .pcx-chips,
+.pcx-card.plan-asneeded .pcx-chips {
+  margin: 4px 0 6px 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  gap: 4px !important;
+}
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags {
+  margin: 4px 0 0 0 !important;
+  padding: 0 !important;
+}
+.pcx-card.flux-plan-bracket .pcx-next,
+.pcx-card.plan-asneeded .pcx-next,
+.pcx-card .pcx-next {
+  padding: 12px 14px !important;
+  border-radius: 8px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-top: 0 !important;
+}
+
+
+/* === v1.99.91 — Flexible chip complete box; TAP TO LOG balanced padding (not smashed left) ===
+   FULL RULE AUDIT: 36 active permanent rules verified present this pass.
+*/
+/* Flexible chip: full border, fit content, not a partial line/box */
+.pcx-card .pcx-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 4px 0 6px 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  min-height: 0 !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+.pcx-card .pcx-chips .pcx-chip,
+.pcx-card .pcx-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  border: 1px solid rgba(196,196,223,.35) !important;
+  border-radius: 6px !important;
+  background: rgba(16,16,34,.95) !important;
+  color: #c4c4df !important;
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+}
+/* TAP TO LOG — balanced inset, not smashed to left edge */
+.pcx-card .pcx-next {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  box-sizing: border-box !important;
+  border-radius: 10px !important;
+  text-align: left !important;
+  gap: 12px !important;
+}
+.pcx-card .pcx-next > div {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next small {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 9px !important;
+  letter-spacing: 0.12em !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+}
+.pcx-card .pcx-next b {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+.pcx-card .pcx-next i {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-style: normal !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+}
+
+
+/* === v1.99.92 — TAP TO LOG text starts on second-letter line of CURRENT/NEXT/CYCLE/RUN ===
+   FULL RULE AUDIT: 36 active permanent rules verified this pass.
+   CURRENT labels sit in .pcx-peps (pad-left 8px) with first-child width 52px.
+   Second letter of CURRENT ≈ 8px + 1ch ≈ 16px from peeps inner left; visual match on device needs ~26px
+   on .pcx-next so AS NEEDED / Last lines share that vertical line.
+*/
+.pcx-card .pcx-peps {
+  padding: 4px 8px !important;
+  box-sizing: border-box !important;
+}
+.pcx-card .pcx-peps > div > div:first-child {
+  flex: 0 0 52px !important;
+  min-width: 52px !important;
+  max-width: 52px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+}
+/* Text in TAP TO LOG begins on the second-letter column of CURRENT/NEXT/CYCLE/RUN */
+.pcx-card .pcx-next {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  /* left pad aligns text start to 2nd letter of CURRENT; right pad keeps chevron balanced */
+  padding: 14px 16px 14px 26px !important;
+  box-sizing: border-box !important;
+  border-radius: 10px !important;
+  text-align: left !important;
+  gap: 12px !important;
+}
+.pcx-card .pcx-next > div {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next small,
+.pcx-card .pcx-next b {
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+
+
+/* === v1.99.93 — REBUILD pcx-next: structural 1ch spacer = 2nd letter of CURRENT column ===
+   FULL RULE AUDIT CONFIRMED: 36 active permanent rules read end-to-end this pass.
+   Scope only: TAP TO LOG text start aligned to second letter of CURRENT/NEXT/CYCLE/RUN.
+   Method: same pad-left as .pcx-peps (8px) + 1ch spacer (width of first letter of label font)
+   so copy starts on second-letter line. No more padding guesses.
+*/
+.pcx-card .pcx-peps {
+  padding: 4px 8px !important;
+  box-sizing: border-box !important;
+}
+.pcx-card .pcx-peps > div > div:first-child {
+  flex: 0 0 52px !important;
+  min-width: 52px !important;
+  max-width: 52px !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+.pcx-card .pcx-next {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 14px 14px 14px 8px !important; /* same 8px left as .pcx-peps */
+  box-sizing: border-box !important;
+  border-radius: 10px !important;
+  gap: 0 !important;
+  text-align: left !important;
+}
+/* 1ch spacer = first letter of CURRENT; copy begins at second letter */
+.pcx-card .pcx-next .pcx-next-ch1 {
+  flex: 0 0 1ch !important;
+  width: 1ch !important;
+  min-width: 1ch !important;
+  max-width: 1ch !important;
+  display: inline-block !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.pcx-card .pcx-next .pcx-next-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next .pcx-next-copy small {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 9px !important;
+  letter-spacing: 0.12em !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next .pcx-next-copy b {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next > i {
+  flex: 0 0 auto !important;
+  margin: 0 0 0 10px !important;
+  padding: 0 !important;
+  font-style: normal !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+}
+
+
+/* === v1.99.94 — REBUILD: AS NEEDED label left = content left; no TAP TO LOG arrow ===
+   RULE AUDIT: 36 active permanent rules confirmed this pass.
+   Requests: (1) remove › from TAP TO LOG (2) AS NEEDED border align with items below (3) 456
+*/
+/* Shared content left edge = 12px from card border */
+.pcx-card.flux-plan-bracket,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"],
+.flux-plan-bracket.pcx-card {
+  padding: 10px 12px 10px 12px !important;
+  box-sizing: border-box !important;
+}
+/* REBUILT plan label: letter A at same x as Oxytocin / Flexible / CURRENT */
+.pcx-card.flux-plan-bracket::before,
+.flux-plan-bracket::before,
+.pcx-card.plan-asneeded::before,
+.pcx-card.plan-mito::before {
+  content: attr(data-plan) !important;
+  position: absolute !important;
+  top: -7px !important;
+  left: 12px !important;
+  right: auto !important;
+  margin: 0 !important;
+  padding: 0 6px 0 0 !important; /* no left pad — A starts at left:12px */
+  line-height: 1.1 !important;
+  font-size: 9px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  font-weight: 800 !important;
+  z-index: 3 !important;
+  background: #0a0a14 !important;
+  box-sizing: border-box !important;
+}
+/* Content children: no extra left indent */
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags,
+.pcx-card.flux-plan-bracket .pcx-chips,
+.pcx-card.plan-asneeded .pcx-chips,
+.pcx-card.flux-plan-bracket .pcx-peps,
+.pcx-card.plan-asneeded .pcx-peps,
+.pcx-card.flux-plan-bracket .pcx-next,
+.pcx-card.plan-asneeded .pcx-next {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+.pcx-card.flux-plan-bracket .pcx-peps,
+.pcx-card.plan-asneeded .pcx-peps {
+  padding: 4px 8px !important;
+}
+/* TAP TO LOG rebuilt: no arrow, text starts with content column */
+.pcx-card .pcx-next {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 14px 12px !important;
+  box-sizing: border-box !important;
+  border-radius: 10px !important;
+  gap: 0 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next .pcx-next-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next .pcx-next-copy small {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 9px !important;
+  letter-spacing: 0.12em !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next .pcx-next-copy b {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
+}
+/* hide any residual chevron */
+.pcx-card .pcx-next > i { display: none !important; }
+.pcx-card .pcx-next .pcx-next-ch1 { display: none !important; }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.99.96 STRUCTURAL REBUILD — as-needed / plan-bracket Active card
+   RULE AUDIT: 36 active permanent rules verified this pass.
+   One column. One left edge. Controlled type scale. No stacked guesses.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Card shell */
+.pcx-card.flux-plan-bracket,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"],
+.flux-plan-bracket.pcx-card {
+  position: relative !important;
+  padding: 14px 12px 12px 12px !important;
+  box-sizing: border-box !important;
+}
+
+/* AS NEEDED / MITO label on top border — same left edge as content (12px) */
+.pcx-card.flux-plan-bracket::before,
+.flux-plan-bracket::before,
+.pcx-card.plan-asneeded::before,
+.pcx-card.plan-mito::before {
+  content: attr(data-plan) !important;
+  position: absolute !important;
+  top: -8px !important;
+  left: 12px !important;
+  margin: 0 !important;
+  padding: 0 6px !important;
+  line-height: 1.15 !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  z-index: 3 !important;
+  background: #0a0a14 !important;
+  box-sizing: border-box !important;
+}
+
+/* Name */
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket button.flux-peptide-touch-name,
+.pcx-card.plan-asneeded button.flux-peptide-touch-name {
+  display: block !important;
+  margin: 0 40px 0 0 !important;
+  padding: 0 !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  text-align: left !important;
+}
+
+/* Tags (Bonding / Mood) */
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  margin: 6px 0 0 0 !important;
+  padding: 0 !important;
+}
+
+/* Flexible chips */
+.pcx-card.flux-plan-bracket .pcx-chips,
+.pcx-card.plan-asneeded .pcx-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  margin: 6px 0 8px 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+.pcx-card.flux-plan-bracket .pcx-chip,
+.pcx-card.plan-asneeded .pcx-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  border: 1px solid rgba(196,196,223,.35) !important;
+  border-radius: 6px !important;
+  background: rgba(16,16,34,.95) !important;
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  width: auto !important;
+}
+
+/* CURRENT / NEXT / CYCLE / RUN box — locked type scale */
+.pcx-card.flux-plan-bracket .pcx-peps,
+.pcx-card.plan-asneeded .pcx-peps,
+.pcx-card .pcx-peps {
+  margin: 4px 0 10px 0 !important;
+  padding: 6px 8px !important;
+  border-radius: 8px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+.pcx-card .pcx-peps > div,
+.pcx-card .pcx-peps .pcx-cur-oneline {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 2px 0 !important;
+  min-height: 0 !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+/* Label column CURRENT/NEXT/CYCLE/RUN */
+.pcx-card .pcx-peps > div > div:first-child,
+.pcx-card .pcx-peps .pcx-cur-oneline > span:first-child,
+.pcx-card .pcx-peps .pcx-cur-oneline > div:first-child {
+  flex: 0 0 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  line-height: 1.35 !important;
+  opacity: 0.85 !important;
+}
+/* Values */
+.pcx-card .pcx-peps > div > div:last-child,
+.pcx-card .pcx-peps .pcx-cur-oneline > span:last-child,
+.pcx-card .pcx-peps .pcx-cur-oneline > div:last-child {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+
+/* TAP TO LOG — same left edge as peeps content, no arrow */
+.pcx-card .pcx-next {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 12px 12px !important;
+  box-sizing: border-box !important;
+  border-radius: 10px !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next .pcx-next-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next .pcx-next-copy small {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.12em !important;
+  line-height: 1.3 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next .pcx-next-copy b {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
+}
+.pcx-card .pcx-next > i,
+.pcx-card .pcx-next .pcx-next-ch1 {
+  display: none !important;
+}
+
+/* Sun + kebab stay top-right on name band */
+.pcx-card .pcx-kebab {
+  position: absolute !important;
+  top: 12px !important;
+  right: 6px !important;
+  width: 26px !important;
+  height: 26px !important;
+  z-index: 7 !important;
+}
+.pcx-card .pcx-tod-icon,
+.pcx-card .flux-tod-corner {
+  position: absolute !important;
+  top: 12px !important;
+  right: 32px !important;
+  height: 26px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  z-index: 6 !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.99.97 DIAGNOSTIC FIX — why alignment kept failing + correction
+   RULE AUDIT: 36 active permanent rules verified this pass.
+   ROOT CAUSES:
+   1) ::before padding-left 6px shifted "A" relative to name at content edge
+   2) .pcx-peps padding 8px pushed CURRENT/NEXT/CYCLE/RUN 8px right of name
+   3) .pcx-next used independent padding so TAP TO LOG never shared CURRENT’s start
+   4) nameButton is display:inline-flex — forced to block full-width left edge
+   FIX: one inset. peeps pad-left 0. next pad-left 1ch (2nd letter of CURRENT).
+   ═══════════════════════════════════════════════════════════════ */
+.pcx-card.flux-plan-bracket,
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"] {
+  --pcx-inset: 12px;
+  padding: 16px var(--pcx-inset) 12px var(--pcx-inset) !important;
+  box-sizing: border-box !important;
+}
+/* A starts at same x as Oxytocin O */
+.pcx-card.flux-plan-bracket::before,
+.flux-plan-bracket::before,
+.pcx-card.plan-asneeded::before {
+  left: var(--pcx-inset) !important;
+  padding: 0 6px 0 0 !important;
+  margin: 0 !important;
+  top: -8px !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  background: #0a0a14 !important;
+  z-index: 3 !important;
+}
+/* Name = full width block on inset edge */
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket button.flux-peptide-touch-name,
+.pcx-card.plan-asneeded button.flux-peptide-touch-name {
+  display: block !important;
+  width: calc(100% - 40px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  font-size: 17px !important;
+  line-height: 1.25 !important;
+}
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags,
+.pcx-card.flux-plan-bracket .pcx-chips,
+.pcx-card.plan-asneeded .pcx-chips {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+/* CURRENT box: no extra left pad — labels share name’s left edge */
+.pcx-card.flux-plan-bracket .pcx-peps,
+.pcx-card.plan-asneeded .pcx-peps {
+  margin: 6px 0 10px 0 !important;
+  padding: 6px 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.pcx-card .pcx-peps > div,
+.pcx-card .pcx-peps .pcx-cur-oneline {
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  padding: 2px 0 !important;
+}
+.pcx-card .pcx-peps > div > div:first-child,
+.pcx-card .pcx-peps .pcx-cur-oneline > :first-child {
+  flex: 0 0 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+.pcx-card .pcx-peps > div > div:last-child,
+.pcx-card .pcx-peps .pcx-cur-oneline > :last-child {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+/* AS-NEEDED LEFT COLUMN — single source of truth. ID-anchored so no class-only !important rule can outrank it.
+   v1.99.99: (1) --pcx-a-gap = 6px of label background to the LEFT of the "A", so the border line ends 6px before the A instead of touching it
+   (mirrors the 6px already on the right of the label). (2) The whole left column (name, tags, Flexible, CURRENT box, TAP TO LOG) shifts the same 6px
+   via card padding-left = inset + a-gap, so every item still shares the A's left edge. (3) Card padding-top 16px -> 6px: the name moves up 10px,
+   which is ~50% of the measured 20.2px gap between the top of the "O" and the border line. (4) Sun/moon + kebab move up the same 10px (top:0) so
+   they stay on the name's band (name-sun-moon-same-line). Scoped to .plan-asneeded only; Mito/plain cards untouched. */
+/* ═══════════════════════════════════════════════════════════════
+   PERMANENT TEMPLATE — ALL Active cards (default + added peptides)
+   Source of truth: MOTS-c (MITO) + Oxytocin (AS NEEDED) layout.
+   Permanent rule: as-needed-mito-layout-template
+   Content column (name, tags, chips, CURRENT box, TAP TO LOG) shares
+   one left edge. Sun/moon + kebab on the same top band: icon group
+   immediately left of kebab; when both sun+moon, sun left of moon;
+   solo icon occupies the rightmost slot next to kebab.
+   Plan labels (::before) only on plan-asneeded / plan-mito.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Universal Active card shell + content column */
+#root .pcx-card{
+  --pcx-edge:12px;
+  --pcx-box-pad:8px;
+  --pcx-2nd:6px;
+  position:relative!important;
+  padding-top:10px!important;
+  padding-left:var(--pcx-edge)!important;
+  padding-right:12px!important;
+  box-sizing:border-box!important;
+}
+#root .pcx-card > .flux-peptide-touch-name,
+#root .pcx-card > button.flux-peptide-touch-name{
+  display:block!important;
+  margin:0 48px 0 0!important;
+  padding:0!important;
+  text-align:left!important;
+  line-height:1.25!important;
+}
+#root .pcx-card > .pcx-tags,
+#root .pcx-card > .pcx-chips{
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+#root .pcx-card > .pcx-peps{
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding:6px var(--pcx-box-pad)!important;
+}
+#root .pcx-card > .pcx-next{
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding:12px var(--pcx-box-pad) 12px calc(var(--pcx-box-pad) + var(--pcx-2nd))!important;
+}
+
+/* Plan label on border — only AS NEEDED / MITO */
+#root .pcx-card.plan-asneeded::before,
+#root .pcx-card.flux-plan-bracket.plan-asneeded::before,
+#root .pcx-card[data-plan="AS NEEDED"]::before,
+#root .pcx-card.plan-mito::before,
+#root .pcx-card.flux-plan-bracket.plan-mito::before,
+#root .pcx-card[data-plan="MITO RESET"]::before,
+#root .pcx-card[data-plan="MITO"]::before{
+  left:calc(var(--pcx-edge) - 5px)!important;
+  margin:0!important;
+  padding:0 3px 0 5px!important;
+  top:-8px!important;
+  background:#0a0a14!important;
+  z-index:3!important;
+  letter-spacing:0.12em!important;
+  font-size:9px!important;
+  font-weight:800!important;
+  text-transform:uppercase!important;
+}
+
+/* Sun/moon + kebab — same top band on EVERY Active card
+   kebab rightmost; icon group immediately left; flex-end so solo
+   sun or solo moon sits in the slot next to kebab; dual = sun then moon */
+#root .pcx-card > .pcx-kebab{
+  position:absolute!important;
+  top:8px!important;
+  right:6px!important;
+  left:auto!important;
+  width:26px!important;
+  height:26px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:7!important;
+}
+#root .pcx-card > .pcx-tod-icon,
+#root .pcx-card > .flux-tod-corner,
+#root .pcx-card > .pcx-tod-icon.flux-tod-corner{
+  position:absolute!important;
+  top:8px!important;
+  right:28px!important;
+  left:auto!important;
+  height:26px!important;
+  width:auto!important;
+  min-width:22px!important;
+  max-width:48px!important;
+  margin:0!important;
+  padding:0!important;
+  display:inline-flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:4px!important;
+  z-index:6!important;
+  pointer-events:none!important;
+  box-sizing:border-box!important;
+}
+#root .pcx-card > .pcx-tod-icon .tod-sun,
+#root .pcx-card > .pcx-tod-icon .tod-moon,
+#root .pcx-card > .flux-tod-corner .tod-sun,
+#root .pcx-card > .flux-tod-corner .tod-moon{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1!important;
+  font-size:14px!important;
+}
+
+
+
+/* ═══════════════════════════════════════════════════════════════
+   2.00.10 — Active stats never run off (permanent rule enforcement)
+   Single-line values, ellipsis, no wrap on CURRENT/NEXT/CYCLE/RUN
+   ═══════════════════════════════════════════════════════════════ */
+#root .pcx-card .pcx-peps > div,
+#root .pcx-card .pcx-peps .pcx-cur-oneline {
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+}
+#root .pcx-card .pcx-peps > div > div:last-child,
+#root .pcx-card .pcx-peps .pcx-cur-oneline > :last-child {
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+#root .pcx-card .pcx-peps {
+  overflow: hidden !important;
+}
+
+/* Off / inactive cards — consistent left edge + compact status rows */
+#root .pcx-card.plan-off,
+#root .pcx-card.is-off,
+#root .pcx-card[data-status="off"] {
+  --pcx-edge: 12px;
+  padding-left: var(--pcx-edge) !important;
+}
+#root .pcx-card.plan-off .flux-peptide-touch-name,
+#root .pcx-card.is-off .flux-peptide-touch-name {
+  margin: 0 48px 0 0 !important;
+  padding: 0 !important;
+}
+
+/* PWA / standalone: eliminate black gap under dock */
+@media all and (display-mode: standalone) {
+  .dock-wrap {
+    padding-bottom: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .dock {
+    margin-bottom: env(safe-area-inset-bottom, 0px) !important;
+    padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+  html.flux-standalone .dock-wrap,
+  body.flux-standalone .dock-wrap {
+    padding-bottom: 0 !important;
+  }
+}
+
+
+/* 2.00.11 — stronger never-run-off: value column must shrink; label fixed */
+#root .pcx-card .pcx-peps > div,
+#root .pcx-card .pcx-peps .pcx-cur-oneline {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: baseline !important;
+  overflow: hidden !important;
+  max-width: 100% !important;
+}
+#root .pcx-card .pcx-peps > div > div:first-child,
+#root .pcx-card .pcx-peps .pcx-cur-oneline > :first-child {
+  flex: 0 0 52px !important;
+  min-width: 52px !important;
+  max-width: 52px !important;
+}
+#root .pcx-card .pcx-peps > div > div:last-child,
+#root .pcx-card .pcx-peps .pcx-cur-oneline > :last-child {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 11px !important;
+}
+
+
+
+/* 2.00.49 — Off rest cards: STATUS/LAST/BACK/VIA column lock (uniform left edge) */
+#root .pcx-card .pcx-peps > div {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  overflow: hidden !important;
+  max-width: 100% !important;
+}
+#root .pcx-card .pcx-peps > div > div:first-child {
+  flex: 0 0 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  opacity: 0.85 !important;
+  line-height: 1.35 !important;
+}
+#root .pcx-card .pcx-peps > div > div:last-child {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+
+/* 2.00.49 — Supply header: single clean row, no stacked List/Details + segment */
+.peptide-supply-head,
+.flux-supply-head,
+.supply-screen .supply-header {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  flex-wrap: nowrap !important;
+  margin-bottom: 4px !important;
+}
+.peptide-supply-head .btn,
+.flux-supply-head .btn {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* 2.00.49 — Completed vials: breathing room above filter chips */
+details.flux-completed-vials,
+#root details[open],
+#root details {
+  margin-bottom: 14px !important;
+}
+/* More specific: the completed vials details from fluxCompletedVialsCard */
+#root .hist-completed-vials,
+#root details.flux-cv-card {
+  margin-top: 12px !important;
+  margin-bottom: 16px !important;
+}
+
+
+/* 2.00.14 — Active card tag/chip spacing: even gaps like MOTS-c reference */
+#root .pcx-card .pcx-tags {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-top: 6px !important;
+  margin-bottom: 6px !important;
+  align-items: center !important;
+}
+#root .pcx-card .pcx-tags > * {
+  margin: 0 !important;
+}
+#root .pcx-card .pcx-chips {
+  gap: 6px !important;
+  margin-top: 6px !important;
+  margin-bottom: 4px !important;
+}
+
+/* 2.00.49 — STATUS / LAST / BACK / VIA: one vertical column on the card content edge.
+   Labels sit on the same left edge as the peptide name (card padding only — no extra inset).
+   Overrides prior 52px/58px conflicts. */
+#root .pcx-card > .pcx-peps {
+  padding-left: 0 !important;
+  padding-right: var(--pcx-box-pad, 8px) !important;
+  margin-left: 0 !important;
+}
+#root .pcx-card > .pcx-peps > div {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: baseline !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 3px 0 !important;
+  padding-left: 0 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+#root .pcx-card > .pcx-peps > div > div:first-child {
+  flex: 0 0 58px !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #8b93a7 !important;
+  box-sizing: border-box !important;
+}
+#root .pcx-card > .pcx-peps > div > div:last-child {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+

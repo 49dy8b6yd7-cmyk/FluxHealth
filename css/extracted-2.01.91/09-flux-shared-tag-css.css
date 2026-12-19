@@ -1,0 +1,20 @@
+
+.flux-shared-tag{
+  display:inline-flex!important;
+  align-items:center!important;
+  height:18px!important;
+  margin:0 0 0 6px!important;
+  padding:0 9px!important;
+  font-size:9px!important;
+  font-weight:800!important;
+  letter-spacing:.12em!important;
+  border-radius:6px!important;
+  line-height:1!important;
+  box-sizing:border-box!important;
+  color:#1a1408!important;
+  background:linear-gradient(180deg,#e8c547 0%,#c9a227 55%,#a8841a 100%)!important;
+  border:1px solid #8a6f14!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,220,.35)!important;
+  vertical-align:middle!important;
+  text-transform:uppercase!important;
+}

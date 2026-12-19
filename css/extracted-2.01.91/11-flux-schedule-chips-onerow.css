@@ -1,0 +1,7 @@
+
+/* Keep scheduled time chips on one row (CJC multi-slot) */
+.pcx-schedule-times, .flux-sched-times, [data-sched-times]{
+  display:flex!important; flex-wrap:nowrap!important; flex-direction:row!important;
+  align-items:center!important; gap:4px!important; overflow-x:auto!important; max-width:100%!important;
+}
+.pcx-schedule-times > *, .flux-sched-times > *{ flex:0 0 auto!important; white-space:nowrap!important; }

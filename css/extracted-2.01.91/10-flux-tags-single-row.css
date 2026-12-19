@@ -1,0 +1,43 @@
+
+/* FLUX 2.01.56 — purpose tags single row (override legacy wrap rules) */
+.pcx-tags,
+#root .pcx-tags,
+#root .pcx-card .pcx-tags,
+.pcx-card .pcx-tags,
+.pcx-card.plan-asneeded .pcx-tags,
+.pcx-card.flux-plan-bracket .pcx-tags,
+.pcx-card[data-plan="AS NEEDED"] .pcx-tags {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 3px !important;
+  overflow: hidden !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  max-height: 22px !important;
+  margin-top: 4px !important;
+  margin-bottom: 4px !important;
+  padding-right: 2px !important;
+}
+.pcx-tags > *,
+#root .pcx-tags > *,
+.pcx-card .pcx-tags > * {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  font-size: 7.5px !important;
+  padding: 2px 5px !important;
+  line-height: 1.2 !important;
+  max-width: none !important;
+}
+
+
+<style id="flux-catalog-tag-compact">
+/* Compact purpose tags on catalog/protocol cards (5-Amino sizing regression) */
+#root .pcx-card .pcx-tags > *,
+.pcx-card .pcx-tags > *{
+  font-size:7.5px!important;
+  padding:2px 5px!important;
+  line-height:1.15!important;
+  max-height:18px!important;
+}

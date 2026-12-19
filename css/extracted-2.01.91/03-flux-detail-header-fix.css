@@ -1,0 +1,118 @@
+
+/* Working header: visible bar, edge-to-edge border, arrow + title inside */
+.peptide-rebuild-header.record-detail-header,
+.record-detail-header.peptide-rebuild-header,
+.peptide-rebuild-header,
+.record-detail-header{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:48px!important;
+  height:48px!important;
+  max-height:48px!important;
+  padding:0 40px!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+  flex:0 0 48px!important;
+  border:1px solid rgba(0,240,255,0.32)!important;
+  border-radius:0!important;
+  background:rgba(5,8,16,0.95)!important;
+  z-index:10!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.peptide-rebuild-header .record-detail-back,
+.record-detail-header .record-detail-back,
+.peptide-rebuild-header > button.btn-ghost.btn-xs,
+.record-detail-header > button.btn-ghost.btn-xs,
+.peptide-rebuild-header > button.record-detail-back,
+.record-detail-header > button.record-detail-back{
+  position:absolute!important;
+  left:8px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  z-index:12!important;
+  width:32px!important;
+  min-width:32px!important;
+  height:32px!important;
+  padding:0!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  font-size:18px!important;
+  line-height:1!important;
+  border:none!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#e9fbff!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.peptide-rebuild-header > strong,
+.record-detail-header > strong,
+.peptide-rebuild-header strong,
+.record-detail-header strong{
+  position:relative!important;
+  left:auto!important;
+  top:auto!important;
+  transform:none!important;
+  display:inline-flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  width:auto!important;
+  max-width:calc(100% - 8px)!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  letter-spacing:0.01em!important;
+  line-height:1.2!important;
+  text-align:center!important;
+  text-transform:none!important;
+  z-index:11!important;
+  border:none!important;
+  background:transparent!important;
+  color:#fff!important;
+  font-family:Inter,system-ui,-apple-system,sans-serif!important;
+  text-shadow:none!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.peptide-rebuild-header strong *,
+.record-detail-header strong *{
+  white-space:nowrap!important;
+  flex-shrink:0!important;
+  visibility:visible!important;
+}
+.flux-mockup-card{overflow:visible!important;padding:0 0 14px!important;margin:0!important;border:none!important}
+.flux-mockup-card .fmc-in{overflow:visible!important;padding:0 10px!important;box-sizing:border-box!important;width:100%!important}
+.flux-mockup-card .fmc-tag{
+  display:block!important;text-align:center!important;font-style:italic!important;
+  font-size:10.5px!important;font-weight:500!important;line-height:1.2!important;
+  margin:2px 0 6px!important;padding:0 6px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;
+}
+.flux-mockup-card .fmc-chips{
+  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;
+  column-gap:5px!important;row-gap:3px!important;margin:0 auto 10px!important;padding:0 2px!important;
+  width:100%!important;box-sizing:border-box!important;overflow:visible!important;
+}
+.flux-mockup-card .fmc-chips span{
+  border:1px solid var(--c)!important;color:var(--c)!important;border-radius:999px!important;
+  padding:4px 9px!important;font-size:10px!important;font-weight:700!important;white-space:nowrap!important;flex:0 0 auto!important;
+}
+.flux-mockup-card .fmc-break{
+  flex-basis:100%!important;width:100%!important;height:0!important;margin:0!important;padding:0!important;
+  border:0!important;overflow:hidden!important;display:block!important;pointer-events:none!important;line-height:0!important;font-size:0!important;
+}

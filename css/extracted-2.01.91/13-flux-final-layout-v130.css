@@ -1,0 +1,976 @@
+
+/* Extracted from monolith Phase 8 · flux-final-layout-v130 */
+
+/* FLUX final layout — single end stylesheet (audit V147).
+   Consolidated; historical V### merge comments and duplicate selectors removed.
+   Do not re-stack more end-of-file patch <style> tags. */
+
+/* Daily protocol slot chips + history filters */
+.daily-os-screen .dp-slot-chip,
+.daily-os-screen [data-dp-slot] { display: inline-flex !important; }
+.peptide-os-screen .hist-filter-row button {
+  max-width: 110px !important;
+  font-size: 10px !important;
+}
+
+/* Record detail forms */
+.record-detail-sheet .record-detail-form-body label { color: #c8dde8; }
+.record-detail-sheet .record-detail-form-body .fi { min-height: 40px; }
+.record-detail-footer .btn-pink:disabled { opacity: .4; }
+
+/* AS NEEDED badge — inline to the RIGHT of the name (permanent rule) */
+.pcx-card .flux-asneeded-badge,
+.dp-as-needed-row .flux-asneeded-badge,
+.flux-peptide-row .flux-asneeded-badge,
+.flux-asneeded-badge {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-left: 8px !important;
+  flex-shrink: 0 !important;
+  top: auto !important;
+  right: auto !important;
+  z-index: auto !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding: 3px 8px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(255,176,0,.7) !important;
+  color: #ffb000 !important;
+  background: rgba(255,176,0,.14) !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  vertical-align: middle !important;
+}
+.pcx-card, .dp-as-needed-row, .flux-peptide-row, .dp-row { position: relative !important; }
+
+/* Daily Protocol rows — proportional, readable nasal stats */
+.daily-os-screen .dp-row,
+.daily-protocol-screen .dp-row,
+.daily-os-screen .dp-as-needed-row,
+.daily-protocol-screen .dp-as-needed-row {
+  padding: 8px 10px !important;
+  margin: 8px 0 !important;
+  min-height: 48px !important;
+  box-sizing: border-box !important;
+}
+.dp-row .nasal-stats,
+.dp-as-needed-row .nasal-stats,
+.pcx-card .nasal-stats,
+.daily-os-screen .nasal-stats,
+.daily-protocol-screen .nasal-stats {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  white-space: pre-line !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  max-height: none !important;
+}
+
+/* Daily Protocol name single-line */
+.daily-os-screen .dp-row .dp-name,
+.daily-protocol-screen .dp-row .dp-name,
+.dp-row .flux-peptide-touch-name {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+}
+
+/* Home: profiles + thin NEXT on one horizontal row (same height) */
+.home-os-shell .home-person-row,
+.home-screen .home-person-row,
+div.home-person-row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  margin: 0 0 10px !important;
+}
+.home-person-row .home-person-chips,
+.home-person-row .flux-profile-switch-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+}
+.home-person-row .home-person-chips .btn,
+.home-person-row .flux-profile-switch-bar .btn,
+.home-person-row .home-person-chips button,
+.home-person-row .flux-profile-switch-bar button {
+  flex: 0 0 auto !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  max-height: 28px !important;
+}
+.home-os-shell .home-person-row .hd-next-chip,
+.home-os-shell .home-person-row .home-next-chip,
+.home-screen .home-person-row .hd-next-chip,
+div.home-person-row .hd-next-chip,
+div.home-person-row .home-next-chip {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  max-height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  font-size: 10px !important;
+}
+.home-os-shell .home-person-row .hd-next-kicker,
+.home-os-shell .home-person-row .hd-next-name,
+.home-os-shell .home-person-row .hd-next-meta,
+.home-os-shell .home-person-row .hd-next-cta {
+  display: none !important;
+}
+.flux-profile-switch-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+}
+
+/* Index / peptides tools — single clean horizontal row */
+.peptide-os-screen .peptide-index-bar,
+.peptide-os-screen .index-top-row,
+.peptide-os-screen .flux-index-tools,
+.peptide-os-screen .index-tools-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+  overflow-x: auto !important;
+}
+.peptide-os-screen .flux-needle-mini {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  font-size: 11px !important;
+  padding: 4px 8px !important;
+  min-height: 30px !important;
+  border-radius: 8px !important;
+}
+
+/* Unified supplies block */
+.flux-supplies-sources,.supplies-source-note,.sup-source-line{display:none!important}
+.flux-supplies-unified {
+  padding: 12px 14px !important;
+  border: 1px solid rgba(0,229,255,.28) !important;
+  border-radius: 12px !important;
+  background: rgba(0,20,40,.35) !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+.flux-supplies-unified .sup-title {
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: #00e5ff !important;
+  font-weight: 800 !important;
+  margin-bottom: 8px !important;
+}
+.flux-supplies-unified .sup-line { margin: 4px 0 !important; color: #d0d8e8 !important; }
+.flux-supplies-unified .sup-total {
+  margin-top: 10px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid rgba(255,255,255,.1) !important;
+  font-weight: 700 !important;
+  color: #f0f8ff !important;
+}
+
+/* Name + sun/moon same line (Index) */
+.flux-peptide-touch-name,
+.peptide-os-screen .peptide-index-content .flux-peptide-touch-name,
+.peptide-index-content .flux-peptide-touch-name {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  vertical-align: middle !important;
+}
+.peptide-index-name-row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+/* Index: sun/moon after name (static inline) */
+.peptide-index-content .pcx-tod-icon,
+.flux-peptide-touch-name .pcx-tod-icon,
+.peptide-index-name-row .pcx-tod-icon,
+.pcx-tod-icon {
+  display: inline-flex !important;
+  flex-shrink: 0 !important;
+  margin-left: 6px !important;
+  vertical-align: middle !important;
+  line-height: 1 !important;
+  position: static !important;
+  float: none !important;
+  top: auto !important;
+  right: auto !important;
+}
+
+/* Active Protocol cards: sun/moon absolute top-right corner */
+.pcx-card { position: relative !important; }
+.pcx-card > .pcx-tod-icon,
+.pcx-card .pcx-head .pcx-tod-icon,
+.pcx-card .flux-tod-corner {
+  position: absolute !important;
+  top: 8px !important;
+  right: 10px !important;
+  margin-left: 0 !important;
+  z-index: 5 !important;
+  display: inline-flex !important;
+  flex-shrink: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Peptides topbar — full PEPTIDES title visible */
+.peptide-os-topbar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin-bottom: 12px !important;
+}
+.peptide-os-topbar > div:first-child {
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
+.peptide-os-topbar h1 {
+  font-size: 15px !important;
+  letter-spacing: 0.04em !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  margin: 0 !important;
+}
+.peptide-os-topbar .peptide-person-row,
+.peptide-person-row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+.peptide-os-topbar .peptide-person-row .btn,
+.peptide-os-topbar .peptide-person-row button,
+.peptide-person-row .btn,
+.peptide-person-row button {
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 0 7px !important;
+  font-size: 10px !important;
+}
+.peptide-os-topbar .peptide-person-row .muted,
+.peptide-person-row .muted {
+  font-size: 9px !important;
+  white-space: nowrap !important;
+}
+.peptide-person-row .flux-needle-mini {
+  min-height: 28px !important;
+  padding: 0 6px !important;
+}
+
+/* Active plan modal accordions */
+.fpm-acc {
+  margin: 10px 0;
+  border: 1px solid rgba(0,229,255,.22);
+  border-radius: 12px;
+  background: rgba(4,12,22,.55);
+  overflow: hidden;
+}
+.fpm-acc-sum {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 14px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  color: #00e5ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fpm-acc-sum::-webkit-details-marker { display: none; }
+.fpm-acc-sum::after { content: "▾"; color: #6be7ff; font-size: 12px; }
+.fpm-acc[open] > .fpm-acc-sum::after { content: "▴"; }
+.fpm-acc-body { padding: 4px 12px 12px; }
+
+/* Protocols header: hide empty site strip */
+.pcx-head .pcx-site,
+.pcx-tools + .pcx-site { display: none !important; }
+
+
+
+/* ===== V135 user layout locks ===== */
+/* Index + Active: sun/moon TOP-RIGHT CORNER of the card (not beside the name) */
+.peptide-index-card,
+.peptide-rebuild-card,
+.pcx-card {
+  position: relative !important;
+}
+.peptide-index-card > .pcx-tod-icon,
+.peptide-index-card > .flux-tod-corner,
+.peptide-rebuild-card > .pcx-tod-icon,
+.peptide-rebuild-card > .flux-tod-corner,
+.pcx-card > .pcx-tod-icon,
+.pcx-card > .flux-tod-corner,
+.pcx-card .flux-tod-corner {
+  position: absolute !important;
+  top: 8px !important;
+  right: 10px !important;
+  margin: 0 !important;
+  z-index: 6 !important;
+  display: inline-flex !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  pointer-events: none !important;
+}
+/* Name rows: never carry the tod icon inline */
+.flux-peptide-touch-name .pcx-tod-icon,
+.peptide-index-name-row > .pcx-tod-icon {
+  display: none !important;
+}
+
+/* AS NEEDED — inline right of the name */
+.flux-asneeded-badge {
+  position: static !important;
+  display: inline-flex !important;
+  margin-left: 8px !important;
+  flex-shrink: 0 !important;
+  vertical-align: middle !important;
+}
+
+/* One-line names everywhere (DP, log buttons, cards) */
+.dp-row .dp-name,
+.dp-row .flux-peptide-touch-name,
+.dp-row .flux-peptide-touch-name span,
+.pcx-card .flux-peptide-touch-name,
+.pcx-card .flux-peptide-touch-name span,
+.peptide-index-name-row .flux-peptide-touch-name,
+.peptide-index-name-row .flux-peptide-touch-name span {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+  display: inline-block !important;
+  vertical-align: middle !important;
+}
+/* SS-31 / timing AM must stay on the same line as the name */
+.dp-row .dp-timing,
+.dp-row .timing-label,
+.pcx-card .timing-label,
+.pcx-card .dp-timing {
+  display: inline !important;
+  white-space: nowrap !important;
+  margin-left: 6px !important;
+}
+.dp-row, .pcx-card .pcx-name-row, .peptide-index-name-row {
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+}
+
+/* V136 — force corner sun/moon; kill any leftover inline tod beside names */
+.peptide-index-card,
+.peptide-rebuild-card,
+.pcx-card,
+.dp-row,
+.dp-as-needed-row {
+  position: relative !important;
+}
+.flux-tod-corner,
+.pcx-card > .pcx-tod-icon,
+.peptide-index-card > .pcx-tod-icon,
+.peptide-rebuild-card > .pcx-tod-icon {
+  position: absolute !important;
+  top: 10px !important;
+  right: 12px !important;
+  left: auto !important;
+  margin: 0 !important;
+  z-index: 8 !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  pointer-events: none !important;
+  display: inline-flex !important;
+}
+.flux-peptide-touch-name .pcx-tod-icon,
+.peptide-index-name-row .pcx-tod-icon,
+.pcx-row .pcx-tod-icon:not(.flux-tod-corner) {
+  display: none !important;
+}
+/* DP CJC / long names one line */
+.dp-row .dp-name,
+.dp-row strong,
+.dp-as-needed-row strong {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+  font-size: 13px !important;
+}
+.dp-row .muted,
+.dp-as-needed-row .muted {
+  white-space: normal !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+
+/* V137 — detail-only inline sun; active nasal one-line rows; FAQ card */
+.flux-tod-inline {
+  display: inline-flex !important;
+  position: static !important;
+  margin-left: 6px !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+.pcx-card .pcx-peps {
+  font-size: 12px !important;
+}
+.pcx-card .pcx-peps > div {
+  min-height: 28px !important;
+}
+.daily-os-screen .dp-row .muted,
+.daily-protocol-screen .dp-row .muted,
+.dp-as-needed-row .muted {
+  white-space: pre-line !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+.flux-faq-card .peptide-rebuild-card {
+  background: rgba(4,12,22,.72) !important;
+}
+.record-detail-overlay {
+  z-index: 1200 !important;
+}
+
+/* V142 — Current one line; corner sun clear of kebab; Index corner */
+.pcx-card .pcx-peps > div {
+  flex-wrap: nowrap !important;
+}
+.pcx-tod-icon.flux-tod-corner,
+.pcx-card > .flux-tod-corner,
+.pcx-card > .pcx-tod-icon {
+  position: absolute !important;
+  top: 10px !important;
+  right: 36px !important; /* clear of ⋮ kebab (~28px) */
+  left: auto !important;
+  margin: 0 !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+  font-size: 15px !important;
+}
+.peptide-index-card,
+.peptide-rebuild-card.peptide-index-card {
+  position: relative !important;
+}
+.peptide-index-card > .flux-tod-corner,
+.peptide-rebuild-card.peptide-index-card > .flux-tod-corner {
+  position: absolute !important;
+  top: 10px !important;
+  right: 12px !important;
+  z-index: 5 !important;
+}
+/* Hide any inline tod still stuck in name rows on Index list */
+.peptide-index-name-row .pcx-tod-icon,
+.flux-peptide-touch-name .pcx-tod-icon {
+  display: none !important;
+}
+.dp-row .dp-name,
+.dp-row strong {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+  font-size: 13px !important;
+}
+
+/* V143 — CURRENT value MUST stay one line (dose + time + AM) */
+.pcx-cur-oneline {
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 9px !important;
+  line-height: 1.1 !important;
+  max-width: 100% !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.pcx-card .pcx-peps {
+  overflow: hidden !important;
+}
+
+/* V144 PERMANENT — Active stats rows: Current/Next/Cycle/Run/Per spray/Max daily = ONE line only */
+.pcx-cur-oneline,
+.pcx-card .pcx-peps > div > div:last-child,
+.pcx-card .pcx-peps > div > div:nth-child(2) {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.15 !important;
+  max-width: 100% !important;
+}
+.pcx-card .pcx-peps > div {
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+  align-items: center !important;
+}
+.pcx-card .pcx-peps {
+  overflow: hidden !important;
+}
+
+/* V149 — whole-row single line + AS NEEDED beside name + Index corner only */
+.pcx-cur-oneline {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-size: 8px !important;
+  line-height: 1.1 !important;
+}
+.pcx-card .pcx-peps > div {
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  overflow: hidden !important;
+}
+.pcx-card .pcx-peps > div > div:first-child {
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  min-width: 4.5em !important;
+  max-width: 5.5em !important;
+  font-size: 8px !important;
+  letter-spacing: 0.04em !important;
+}
+.dp-row .dp-name, .dp-row strong, .peptide-index-card h3, .peptide-rebuild-card .flux-peptide-touch-name {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+}
+/* AS NEEDED badge inline next to name */
+.flux-asneeded-badge, .pcx-asneeded-inline {
+  display: inline-flex !important;
+  vertical-align: middle !important;
+  margin-left: 6px !important;
+  font-size: 8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(255, 196, 0, 0.55) !important;
+  color: #ffc400 !important;
+  white-space: nowrap !important;
+}
+.pcx-tod-icon.flux-tod-corner, .pcx-card > .flux-tod-corner {
+  position: absolute !important;
+  top: 10px !important;
+  right: 36px !important;
+  z-index: 5 !important;
+}
+
+/* V153 — sun/moon immediately left of ⋮ kebab, same vertical band */
+.pcx-kebab {
+  position: absolute !important;
+  right: 6px !important;
+  top: 8px !important;
+  left: auto !important;
+  width: 32px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: #9b9bc8 !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  z-index: 6 !important;
+  cursor: pointer !important;
+}
+.pcx-tod-icon.flux-tod-corner,
+.pcx-card > .flux-tod-corner,
+.pcx-card > .pcx-tod-icon.flux-tod-corner,
+.peptide-index-card > .flux-tod-corner,
+.peptide-rebuild-card > .flux-tod-corner {
+  position: absolute !important;
+  top: 8px !important;
+  right: 38px !important; /* flush left of kebab (6px + ~32px) */
+  left: auto !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+}
+
+/* V175 — Active stats readable fonts + titration highlight */
+.pcx-card .pcx-peps {
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+}
+.pcx-card .pcx-peps > div {
+  min-height: 20px !important;
+  padding: 2px 0 !important;
+}
+.pcx-card .pcx-peps > div > div:first-child {
+  font-size: 10px !important;
+  min-width: 5em !important;
+  max-width: 6.5em !important;
+  letter-spacing: 0.04em !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+.pcx-cur-oneline {
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+.pcx-card .pcx-peps .pcx-next-val {
+  white-space: normal !important;
+  line-height: 1.3 !important;
+}
+/* Last dose before titration / upcoming step-up */
+.flux-titrate-soon,
+.pcx-card .flux-titrate-soon {
+  color: #ffc400 !important;
+  text-shadow: 0 0 8px rgba(255,196,0,.35);
+  font-weight: 800 !important;
+}
+.pcx-card.flux-titrate-card {
+  border-color: rgba(255,196,0,.55) !important;
+  box-shadow: 0 0 16px rgba(255,196,0,.18), inset 0 0 0 1px rgba(255,196,0,.2) !important;
+}
+.dp-row.flux-titrate-soon-row,
+.dp-as-needed-row.flux-titrate-soon-row {
+  border: 1px solid rgba(255,196,0,.5) !important;
+  background: rgba(255,196,0,.08) !important;
+  border-radius: 10px !important;
+}
+.flux-titrate-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-left: 6px !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  padding: 2px 7px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(255,196,0,.65) !important;
+  color: #ffc400 !important;
+  background: rgba(255,196,0,.14) !important;
+  white-space: nowrap !important;
+}
+
+
+
+/* Private attribution or acceptance detail omitted. */
+/* 1. Sun/moon flush with kebab center line (top:8px right:38px) on ALL active cards */
+.pcx-card { position: relative !important; padding-top: 10px !important; }
+.pcx-card .flux-peptide-touch-name,
+.pcx-card .pcx-name-row {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  margin-bottom: 4px !important;
+}
+.pcx-kebab {
+  position: absolute !important;
+  top: 6px !important;
+  right: 6px !important;
+  width: 32px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 6 !important;
+}
+.pcx-tod-icon.flux-tod-corner,
+.pcx-card > .flux-tod-corner,
+.pcx-card > .pcx-tod-icon,
+.pcx-card .flux-tod-corner {
+  position: absolute !important;
+  top: 6px !important;
+  right: 38px !important;
+  left: auto !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+}
+/* Plan-bracket cards (Mito / As Needed): keep icon on same band */
+.pcx-card.flux-plan-bracket .pcx-kebab { top: 6px !important; }
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon { top: 8px !important; right: 38px !important; }
+
+/* 2. As-needed = same plan-bracket as Mito, pink accent, label via data-plan only (never a second badge) */
+.pcx-card.flux-plan-bracket.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"] {
+  --plan-accent: #ff2eb4 !important;
+  border: 2px solid #ff2eb4 !important;
+  background: rgba(255,46,180,0.06) !important;
+  box-shadow: 0 0 18px rgba(255,46,180,.28), 0 0 4px rgba(255,46,180,.4), inset 0 0 12px rgba(255,46,180,.08) !important;
+}
+.pcx-card.flux-plan-bracket.plan-asneeded::before,
+.pcx-card[data-plan="AS NEEDED"]::before {
+  content: attr(data-plan) !important; /* "AS NEEDED" — same attr() path as Mito */
+  color: #ff2eb4 !important;
+  text-shadow: 0 0 8px rgba(255,46,180,.6) !important;
+  letter-spacing: .12em !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  font-family: Orbitron, sans-serif !important;
+  background: #0a0a14 !important;
+  position: absolute !important;
+  top: -8px !important;
+  left: 12px !important;
+  padding: 0 6px !important;
+  text-transform: uppercase !important;
+}
+/* Hide ANY leftover AS NEEDED name-row badges — label is only the plan-bracket ::before */
+.pcx-card .flux-asneeded-badge,
+.pcx-card .pcx-asneeded-inline,
+.dp-as-needed-row .flux-asneeded-badge,
+.dp-row .flux-asneeded-badge {
+  display: none !important;
+}
+
+/* 3. Tight Active stats (same density for nasal + SubQ) */
+.pcx-card .pcx-peps {
+  margin-top: 2px !important;
+  gap: 0 !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+}
+.pcx-card .pcx-peps > div {
+  min-height: 16px !important;
+  padding: 1px 0 !important;
+  line-height: 1.3 !important;
+  font-size: 11px !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+}
+.pcx-card .pcx-peps > div > div:first-child {
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important; /* CURRENT / NEXT / CYCLE / RUN */
+  min-width: 5.2em !important;
+  max-width: 6.5em !important;
+  flex: 0 0 auto !important;
+  color: rgba(200,220,240,.85) !important;
+}
+.pcx-card .pcx-peps .pcx-cur-oneline,
+.pcx-card .pcx-peps > div > div:last-child {
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* 4. HIST hub tile — clean fit */
+.pep-hub-btn, .peptide-hub-tile,
+button[data-hub="hist"], .peptide-os-screen .pep-hub-btn {
+  font-size: 10px !important;
+  letter-spacing: 0.04em !important;
+  padding: 6px 4px !important;
+  line-height: 1.15 !important;
+}
+
+/* 5. Supply header — single clean row, no stacked duplicate */
+.supply-screen .supply-header,
+.peptide-supply-head,
+.flux-supply-head {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+.supply-screen .supply-header .btn,
+.flux-supply-head .btn { flex: 0 0 auto !important; }
+
+/* 6. Hide Home adherence + due banners if any residual CSS shows them */
+.card.adhd-adherence, .card.adhd-due-banner { display: none !important; }
+
+/* 7. Vial expiry warning states */
+.pcx-card.flux-vial-watch {
+  border-color: rgba(255,179,71,.9) !important;
+  box-shadow: 0 0 18px rgba(255,179,71,.3) !important;
+}
+.pcx-card.flux-vial-expired {
+  border-color: rgba(255,59,92,.95) !important;
+  box-shadow: 0 0 20px rgba(255,59,92,.4) !important;
+}
+
+
+/* V195.1 — user screenshot fixes */
+.pcx-card.plan-asneeded .flux-asneeded-badge,
+.pcx-card.plan-asneeded .pcx-asneeded-inline,
+.pcx-card[data-plan="AS NEEDED"] .flux-asneeded-badge,
+.pcx-card[data-plan="AS NEEDED"] [class*="asneeded"],
+.pcx-card.plan-asneeded .pcx-tag-asneeded { display:none !important; }
+/* Tighter as-needed name under bracket */
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"] {
+  padding-top: 10px !important;
+}
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card[data-plan="AS NEEDED"] .flux-peptide-touch-name {
+  margin-top: 2px !important;
+  padding-top: 0 !important;
+}
+/* Last vial: red inner border, no DAY chip */
+.pcx-card.flux-last-vial {
+  box-shadow: inset 0 0 0 2px rgba(255,59,92,.75), 0 0 16px rgba(255,59,92,.2) !important;
+}
+.pcx-card.flux-last-vial.flux-plan-bracket {
+  box-shadow: inset 0 0 0 2px rgba(255,59,92,.7), 0 0 18px rgba(0,229,255,.22) !important;
+}
+/* Hide redundant MITO plan pill under name when bracket already shows it */
+.pcx-card.flux-plan-bracket .pcx-mito-dup-tag { display:none !important; }
+/* Supply header alignment */
+.flux-supply-head, .peptide-supply-head, .supply-screen .supply-header {
+  display:flex !important; flex-wrap:wrap !important; align-items:center !important;
+  justify-content:space-between !important; gap:8px !important;
+}
+.flux-supply-head .btn, .supply-header .btn { flex:0 0 auto !important; }
+/* Tomorrow accordion body matches today rows */
+.dp-tomorrow-acc .dp-tom-body { padding: 8px 10px 12px !important; }
+.dp-tomorrow-acc .dp-row { margin-bottom: 8px !important; }
+
+/* titration-oxytocin-fix */
+.peptide-index-card h3, .peptide-rebuild-card .flux-peptide-touch-name,
+.peptide-index-card .pcx-cur-oneline {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+}
+.peptide-index-card, .peptide-rebuild-card.peptide-index-card {
+  overflow: hidden !important;
+}
+
+/* V196 titration index redesign */
+.flux-titration-index-card {
+  overflow: hidden !important;
+}
+.flux-titration-index-card .muted {
+  white-space: normal !important;
+}
+
+/* V198 — permanent execution: no duplicate plan chips */
+.pcx-card.flux-plan-bracket .pcx-chip.y,
+.pcx-card.plan-asneeded .pcx-chip.y,
+.pcx-card[data-plan="AS NEEDED"] .pcx-chip.y {
+  display: none !important;
+}
+.pcx-card .pcx-tags span[data-plan-dup],
+.pcx-card.flux-plan-bracket > .pcx-plan-chip {
+  display: none !important;
+}
+
+/* V19914b — plan-bracket name flush under top border (MITO + AS NEEDED) */
+.pcx-card.flux-plan-bracket {
+  padding-top: 10px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+.pcx-card.flux-plan-bracket .pcx-vial-expire {
+  margin: 0 0 2px 0 !important;
+  padding: 0 !important;
+  line-height: 1.2 !important;
+}
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket .pcx-name-row,
+.pcx-card.flux-plan-bracket button.pcx-card-name {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  margin-bottom: 2px !important;
+}
+.pcx-card.flux-plan-bracket .pcx-kebab {
+  top: 6px !important;
+}
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon {
+  top: 6px !important;
+}
+
+
+/* V19916 — plan-bracket name flush under top border (MITO + AS NEEDED) */
+.pcx-card.flux-plan-bracket {
+  padding: 10px 12px 10px !important;
+}
+.pcx-card.flux-plan-bracket .pcx-vial-expire {
+  margin: 0 0 2px 0 !important;
+  padding: 0 !important;
+  line-height: 1.2 !important;
+}
+.pcx-card.flux-plan-bracket .flux-peptide-touch-name,
+.pcx-card.flux-plan-bracket .pcx-name-row,
+.pcx-card.flux-plan-bracket button.pcx-card-name {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  margin-bottom: 2px !important;
+}
+.pcx-card.flux-plan-bracket .pcx-kebab { top: 6px !important; }
+.pcx-card.flux-plan-bracket .flux-tod-corner,
+.pcx-card.flux-plan-bracket .pcx-tod-icon { top: 6px !important; }
+.pcx-card.plan-asneeded,
+.pcx-card[data-plan="AS NEEDED"] {
+  padding-top: 10px !important;
+}
+.pcx-card.plan-asneeded .flux-peptide-touch-name,
+.pcx-card[data-plan="AS NEEDED"] .flux-peptide-touch-name {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* Titration index uniform density */
+.flux-titration-index-card {
+  font-size: 12px !important;
+}
+

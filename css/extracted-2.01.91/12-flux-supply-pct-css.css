@@ -1,0 +1,7 @@
+
+.flux-supply-pct{vertical-align:middle!important;white-space:nowrap!important}
+.flux-supply-pct span{line-height:1!important}
+/* Reta titration accent — yellow on CYCLE/NEXT when active titration week */
+.pcx-card .pcx-peps .pcx-cur-oneline.flux-titrate-soon,
+.pcx-card .flux-titrate-soon{color:#e8c547!important}
+.pcx-card .pcx-peps .flux-titrate-label{color:#e8c547!important;font-weight:700!important}
