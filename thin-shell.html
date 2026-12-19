@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flux Health — thin shell harness (not the app)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1.5rem; background: #0b0f14; color: #e8eef5; max-width: 40rem; }
+    .meta { color: #8b9bb0; } .ok { color: #6bcb8a; } .err { color: #f07178; }
+    pre { background: #121820; padding: 1rem; border-radius: 8px; overflow: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Thin shell harness</h1>
+  <p class="meta">Loads the module set from FluxBoot.modules, lets you import your own settings JSON locally (never uploaded), and previews today's schedule from an imported compounds file. The live app is still <a href="./index.html">index.html</a>.</p>
+  <p>Settings JSON: <input type="file" id="settings" accept="application/json" /></p>
+  <p>Compounds JSON: <input type="file" id="compounds" accept="application/json" /></p>
+  <p><button id="demo">Load synthetic demo</button></p>
+  <p id="status" class="meta">Loading modules…</p>
+  <pre id="out"></pre>
+  <script src="js/boot.js"></script>
+  <script>
+    (function () {
+      var status = document.getElementById('status'), out = document.getElementById('out');
+      var compounds = [];
+      function load(i) {
+        if (i >= FluxBoot.modules.length) return Promise.resolve();
+        return new Promise(function (res) {
+          var s = document.createElement('script');
+          s.src = FluxBoot.modules[i];
+          s.onload = s.onerror = function () { res(); };
+          document.head.appendChild(s);
+        }).then(function () { return load(i + 1); });
+      }
+      function render() {
+        var S = FluxPeptides.schedule, today = S.todayLocal();
+        var due = S.profilesForDay(compounds, today).filter(function (p) { return S.isScheduled(p, today, { today: today }); });
+        out.textContent = 'Zone: ' + FluxConfig.timeZone() + '\nToday: ' + today + '\nDue today (' + due.length + '):\n' +
+          due.map(function (p) { return ' - ' + (p.name || p.id) + ' · ' + FluxPeptides.scheduleUi.daysLabel(p); }).join('\n');
+      }
+      function readFile(inp, cb) {
+        var f = inp.files[0]; if (!f) return;
+        var r = new FileReader();
+        r.onload = function () { try { cb(JSON.parse(r.result)); } catch (e) { out.textContent = 'Invalid JSON'; } };
+        r.readAsText(f);
+      }
+      load(0).then(function () {
+        status.textContent = 'Modules loaded: ' + FluxBoot.modules.length + ' · cutoverReady=' + String(FluxUI.shell.cutoverReady);
+        document.getElementById('settings').onchange = function () { readFile(this, function (j) { out.textContent = JSON.stringify(FluxConfig.applySettings(j)); render(); }); };
+        document.getElementById('compounds').onchange = function () { readFile(this, function (j) { compounds = j.compounds || j; render(); }); };
+        document.getElementById('demo').onclick = function () {
+          Promise.all(['fixtures/synthetic/settings-demo.json', 'fixtures/synthetic/profile-alpha.json'].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); }))
+            .then(function (a) { FluxConfig.applySettings(a[0]); compounds = a[1].compounds; render(); });
+        };
+      });
+    })();
+  </script>
+</body>
+</html>

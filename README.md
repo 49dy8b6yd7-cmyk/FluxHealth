@@ -1,23 +1,20 @@
 # Flux Health
 
 **Live Pages:** https://49dy8b6yd7-cmyk.github.io/FluxHealth/  
-**Repo:** https://github.com/49dy8b6yd7-cmyk/FluxHealth  
-**Drive backups / handoff:** Flux → Health
+**Repo:** https://github.com/49dy8b6yd7-cmyk/FluxHealth
 
-## Links
-- App (monolith): [index.html](./index.html) · v2.01.22
-- Catalog test: [catalog.html](./catalog.html)
+## Versions (verified 2026-12-18)
+- Deployed monolith `index.html`: build 2.01.88
+- Accepted private source (Drive): 2.01.91, not deployed here
+- Version details: [docs/VERSION-DISCREPANCY.md](docs/VERSION-DISCREPANCY.md)
 
-## Load order
-1. Open app  
-2. Import Me → Juana → Merged  
-3. Hard-reload  
+## Develop and test
+- `npm test` runs the Node tests over the complete modules with synthetic fixtures
+- `npm run privacy` scans public source for identifiers
+- Browser: open `shell-test.html` or `thin-shell.html`
+
+## Data and privacy
+Personal profiles, inventory, schedules and backups stay in imported backups and settings files, never in source. Fixtures under `fixtures/synthetic/` are fictional.
 
 ## Restructure
-- Phase 4: js/peptides + js/ui scaffold  
-- **Phase 5:** helpers.js extract + catalog wired to module  
-- Monolith remains runtime until thin-shell cutover  
-- See PHASE5.md
-
-## Non-negotiables
-Index protocols primary · Rule 456 five-file emit · Pacific log days · homepage shows deactivated peptides taken today full day · attribution this-pass-only
+See [STRUCTURE.md](STRUCTURE.md). The monolith stays runtime until a privacy-safe derived build passes browser parity.

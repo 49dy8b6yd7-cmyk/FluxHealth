@@ -1,13 +1,24 @@
 /**
- * Flux Health — schedule predicates (Phase 6 extract)
+ * Flux Health — schedule predicates (Phase 6 extract; Phase 14: no hard-coded personal logic)
  * Pure helpers for "is this peptide on today's Home/Daily list?"
- * Includes taken-today override (Semax / final-dose deactivation same day).
- * Progressive: exposes FluxPeptides.schedule; does not replace monolith closures.
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com
+ * Perpetual items come from p.perpetual / p.noEndDate or FluxConfig.perpetualIds (imported settings).
+ * Time zone comes from FluxConfig.
+ * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com; Phase 14 refactor: Perplexity
  */
 (function (global) {
   'use strict';
   global.FluxPeptides = global.FluxPeptides || {};
+
+  function zone() {
+    try { if (global.FluxConfig) return global.FluxConfig.timeZone(); } catch (e) {}
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e2) { return 'UTC'; }
+  }
+
+  function isPerpetual(p) {
+    if (!p) return false;
+    if (p.perpetual === true || p.noEndDate === true) return true;
+    try { return !!(global.FluxConfig && global.FluxConfig.isPerpetual(p.id)); } catch (e) { return false; }
+  }
 
   function parseDate(ds) {
     if (!ds) return null;
@@ -31,7 +42,7 @@
       if (raw && raw.indexOf('T') >= 0) {
         var d = new Date(raw);
         if (!isNaN(d.getTime())) {
-          return d.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+          return d.toLocaleDateString('en-CA', { timeZone: zone() });
         }
       }
       if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
@@ -39,9 +50,9 @@
     return '';
   }
 
-  function todayPacific() {
+  function todayLocal() {
     try {
-      return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+      return new Date().toLocaleDateString('en-CA', { timeZone: zone() });
     } catch (e) {
       var d = new Date();
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -67,7 +78,7 @@
     opts = opts || {};
     if (!p || p.paused) return false;
 
-    var today = opts.today || todayPacific();
+    var today = opts.today || todayLocal();
     var logs = opts.logs || [];
     var logDayFn = opts.logDay || defaultLogDay;
 
@@ -82,7 +93,9 @@
     var dd = parseDate(ds);
     if (!st || !dd || dd < st) return false;
 
-    if (p.endedAt && !(p.perpetual === true || p.noEndDate === true || String(p.id || '') === 'pep-reta')) {
+    var perpetual = isPerpetual(p);
+
+    if (p.endedAt && !perpetual) {
       var ended = new Date(p.endedAt);
       if (!isNaN(ended.getTime()) && ended >= st) {
         if (dd > ended) return false;
@@ -90,7 +103,7 @@
     }
 
     var cd = Number(p.cycleDurationDays) || 0;
-    if (p.perpetual === true || p.noEndDate === true || String(p.id || '') === 'pep-reta') cd = 0;
+    if (perpetual) cd = 0;
     if (cd > 0 && p.cycleAutoDeactivate !== false) {
       var end = new Date(st.getTime());
       end.setDate(end.getDate() + cd - 1);
@@ -140,7 +153,7 @@
 
   function profilesForDay(profiles, ds, opts) {
     opts = opts || {};
-    var today = opts.today || todayPacific();
+    var today = opts.today || todayLocal();
     var logs = opts.logs || [];
     var personId = opts.personId || null;
     var list = profiles || [];
@@ -163,7 +176,9 @@
   global.FluxPeptides.schedule = {
     parseDate: parseDate,
     daysBetween: daysBetween,
-    todayPacific: todayPacific,
+    todayLocal: todayLocal,
+    todayPacific: todayLocal, /* legacy name kept for compatibility; zone now comes from FluxConfig */
+    isPerpetual: isPerpetual,
     hasTakenLogOnDay: hasTakenLogOnDay,
     isScheduled: isScheduled,
     profilesForDay: profilesForDay,

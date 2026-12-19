@@ -1,0 +1,9 @@
+{
+  "synthetic": true,
+  "timeZone": "Pacific/Auckland",
+  "perpetualIds": ["demo-perp"],
+  "compoundRules": [
+    { "match": "^demo-nasal-z$|^demo nasal z$", "maxUses": 5, "iuPerSpray": 2 },
+    { "match": "^demo-subq-y$|^demo subq y$", "defaultRoute": "subq" }
+  ]
+}

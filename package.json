@@ -1,0 +1,9 @@
+{
+  "name": "fluxhealth",
+  "private": true,
+  "description": "Flux Health modules and tests. No personal data in source.",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "privacy": "node tools/privacy-scan.js js fixtures tests tools docs"
+  }
+}

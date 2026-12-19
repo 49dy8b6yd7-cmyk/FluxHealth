@@ -1,14 +1,19 @@
 /**
- * Flux Health — Pacific log-day helpers (Phase 4/9)
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com
+ * Flux Health — log-day helpers (Phase 4/9, Phase 14: time zone from FluxConfig)
+ * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com; Phase 14 refactor: Perplexity
  */
 (function (global) {
   'use strict';
   global.FluxPeptides = global.FluxPeptides || {};
 
-  function todayPacific() {
+  function zone() {
+    try { if (global.FluxConfig) return global.FluxConfig.timeZone(); } catch (e) {}
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e2) { return 'UTC'; }
+  }
+
+  function todayLocal() {
     try {
-      return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+      return new Date().toLocaleDateString('en-CA', { timeZone: zone() });
     } catch (e) {
       var d = new Date();
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -32,7 +37,7 @@
       if (raw && raw.indexOf('T') >= 0) {
         var d = new Date(raw);
         if (!isNaN(d.getTime())) {
-          return d.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+          return d.toLocaleDateString('en-CA', { timeZone: zone() });
         }
       }
       if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
@@ -60,7 +65,8 @@
   }
 
   global.FluxPeptides.day = {
-    todayPacific: todayPacific,
+    todayLocal: todayLocal,
+    todayPacific: todayLocal, /* legacy name kept for compatibility; zone now comes from FluxConfig */
     logDay: logDay,
     isTakenLog: isTakenLog,
     hasTakenOnDay: hasTakenOnDay

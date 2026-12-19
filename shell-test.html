@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Flux Health — module shell test (Phase 10)</title>
+  <title>Flux Health — module shell test (Phase 14)</title>
   <link rel="stylesheet" href="css/app.css" />
   <style>
     body { font-family: system-ui, sans-serif; margin: 1.5rem; background: #0b0f14; color: #e8eef5; }
@@ -13,44 +13,44 @@
   </style>
 </head>
 <body>
-  <h1>Module shell test · Phase 10</h1>
-  <p class="meta">Smoke-tests day / schedule / schedule-ui / tags / dose — not the monolith app.</p>
+  <h1>Module shell test · Phase 14</h1>
+  <p class="meta">Smoke-tests core + peptide modules with synthetic data only — not the monolith app.</p>
   <p id="status">Loading…</p>
   <pre id="out"></pre>
   <script src="js/boot.js"></script>
+  <script src="js/core/config.js"></script>
+  <script src="js/core/time.js"></script>
+  <script src="js/core/next.js"></script>
+  <script src="js/core/merge.js"></script>
+  <script src="js/core/privacy.js"></script>
   <script src="js/peptides/day.js"></script>
+  <script src="js/peptides/helpers.js"></script>
   <script src="js/peptides/schedule.js"></script>
   <script src="js/peptides/schedule-ui.js"></script>
   <script src="js/peptides/tags.js"></script>
   <script src="js/peptides/dose.js"></script>
   <script>
     (function () {
-      var status = document.getElementById('status');
-      var out = document.getElementById('out');
-      var lines = [];
+      var status = document.getElementById('status'), out = document.getElementById('out'), lines = [];
       function ok(m) { lines.push('OK  ' + m); }
       function bad(m) { lines.push('ERR ' + m); }
-      try {
-        var FP = window.FluxPeptides || {};
-        var D = FP.day, S = FP.schedule, U = FP.scheduleUi, T = FP.tags, Dose = FP.dose;
-        if (!D || !S || !U || !T || !Dose) bad('module missing'); else ok('all modules present');
-        var lipo = { id: 'pep-lipo-c-b12', scheduleMode: 'weekly', scheduleDays: [3, 5, 0], cycleOnDays: 56, cycleOffDays: 21, cycleDurationDays: 56 };
-        var dsip = { id: 'pep-dsip', scheduleMode: 'daily' };
-        if (U.daysLabel(dsip) === '7d/wk \u00b7 Daily') ok('DSIP daysLabel'); else bad('DSIP ' + U.daysLabel(dsip));
-        if (U.daysLabel(lipo).indexOf('3d/wk') === 0) ok('Lipo daysLabel ' + U.daysLabel(lipo)); else bad('Lipo ' + U.daysLabel(lipo));
-        if (U.showOnOffLine(lipo) === false) ok('Lipo no ON/OFF line'); else bad('Lipo ON/OFF');
-        var tags = T.normalizeList(['Fat Metabolism', 'Liver Support', 'Weight Loss', 'SubQ']);
-        if (tags.indexOf('SubQ') < 0) ok('tags ' + tags.join(', ')); else bad('tags');
-        var sum = Dose.doseSummary({ units: 9, mcgPerUnit: 33.3333 });
-        if (sum.indexOf('9 Units') === 0) ok('dose ' + sum); else bad('dose');
+      function eq(a, b, m) { (a === b ? ok : bad)(m + (a === b ? '' : ' got ' + a)); }
+      fetch('fixtures/synthetic/settings-demo.json').then(function (r) { return r.json(); }).then(function (s) {
+        var res = FluxConfig.applySettings(s);
+        eq(res.applied.length, 3, 'demo settings applied');
+        var FP = window.FluxPeptides, U = FP.scheduleUi, S = FP.schedule;
+        eq(U.daysLabel({ scheduleMode: 'daily' }), '7d/wk \u00b7 Daily', 'daysLabel daily');
+        eq(U.daysLabel({ scheduleMode: 'weekly', scheduleDays: [3, 5, 0] }).indexOf('3d/wk'), 0, 'daysLabel weekly');
+        eq(FP.tags.normalizeList(['Fat Metabolism', 'SubQ']).indexOf('SubQ'), -1, 'tags');
+        eq(FP.dose.doseSummary({ units: 9, mcgPerUnit: 33.3333 }).indexOf('9 Units'), 0, 'dose');
+        eq(S.isPerpetual({ id: 'demo-perp' }), true, 'perpetual from imported settings');
+        eq(FluxTime.format12h(FluxTime.parseHM('21:00')), '9:00 PM', '12-hour time');
+        eq(FluxBoot.versions.liveMonolithBuild, '2.01.88', 'boot records live build as 2.01.88');
+      }).catch(function (e) { bad(String(e)); }).then(function () {
         status.className = lines.some(function (l) { return l.indexOf('ERR') === 0; }) ? 'err' : 'ok';
         status.textContent = status.className === 'ok' ? 'All checks passed' : 'Failures';
-      } catch (e) {
-        status.className = 'err';
-        status.textContent = String(e);
-        lines.push(String(e));
-      }
-      out.textContent = lines.join('\n');
+        out.textContent = lines.join('\n');
+      });
     })();
   </script>
 </body>
