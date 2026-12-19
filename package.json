@@ -4,6 +4,7 @@
   "description": "Flux Health modules and tests. No personal data in source.",
   "scripts": {
     "test": "node tests/run-tests.js",
-    "privacy": "node tools/privacy-scan.js js fixtures tests tools docs"
+    "privacy": "node tools/privacy-scan.js js fixtures tests tools docs",
+    "test:split": "python3 tests/test_split_private_app.py"
   }
 }

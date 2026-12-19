@@ -7,3 +7,8 @@ FLUX-HEALTH-BACKUP-*.json
 backups/
 private/
 .env
+
+# Private thin-shell output must remain outside Git
+*PRIVATE-THIN-SHELL-TEST.zip
+private-build-manifest.json
+private-build/
