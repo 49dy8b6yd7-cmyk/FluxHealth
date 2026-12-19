@@ -130,4 +130,42 @@ t('privacy: scanner works; all public source (core, peptides, fixtures, tests) i
     assert.strictEqual(bad.length, 0, f + ' ' + JSON.stringify(bad));
   });
 });
+t('profile settings: exact owner and profile isolation; imported schedule applies without mutation', function () {
+  FluxConfig.reset();
+  var settings={profileRules:[{personId:'demo-alpha',profileId:'demo-weekly',schedule:{scheduleMode:'weekdays',scheduleDays:[3]}}]};
+  assert.deepStrictEqual(FluxConfig.applySettings(settings).rejected,[]);
+  var a={id:'demo-weekly',personId:'demo-alpha',active:true,startDate:'2026-01-05',scheduleMode:'weekly'};
+  var b=Object.assign({},a,{personId:'demo-beta'}), S=FluxPeptides.schedule;
+  assert.strictEqual(S.isScheduled(a,'2026-01-07',{today:'2026-01-08',personId:'demo-alpha'}),true);
+  assert.strictEqual(S.isScheduled(a,'2026-01-12',{today:'2026-01-08',personId:'demo-alpha'}),false);
+  assert.strictEqual(S.isScheduled(b,'2026-01-12',{today:'2026-01-08',personId:'demo-beta'}),true);
+  assert.strictEqual(S.isScheduled(a,'2026-01-07',{today:'2026-01-08',personId:'demo-beta'}),false);
+  assert.strictEqual(a.scheduleMode,'weekly');
+  settings.profileRules[0].schedule.scheduleDays[0]=1;
+  assert.deepStrictEqual(FluxConfig.profileFor(a).scheduleDays,[3]);
+  FluxConfig.reset();
+});
+t('profile settings: invalid or duplicate identities and dates rejected', function(){
+  FluxConfig.reset();
+  assert.deepStrictEqual(FluxConfig.applySettings({profileRules:[{personId:'a',profileId:'b',schedule:{scheduleDays:[9]}}]}).rejected,['profileRules']);
+  assert.deepStrictEqual(FluxConfig.applySettings({profileRules:[{personId:'a',profileId:'b'},{personId:'a',profileId:'b'}]}).rejected,['profileRules']);
+  assert.deepStrictEqual(FluxConfig.applySettings({profileRules:[{personId:'a',profileId:'b',doseHistory:[{from:'2026-02-30',amount:1,unit:'demo'}]}]}).rejected,['profileRules']);
+  FluxConfig.reset();
+});
+t('profile settings: lookup imported historical values, no inferred dose or cross-profile selection',function(){
+  FluxConfig.reset();
+  assert.deepStrictEqual(FluxConfig.applySettings({profileRules:[{personId:'demo-alpha',profileId:'demo-daily',doseHistory:[{from:'2026-01-10',amount:2,unit:'demo'},{from:'2026-01-01',amount:1,unit:'demo'}]}]}).rejected,[]);
+  var a={id:'demo-daily',personId:'demo-alpha'};
+  assert.strictEqual(FluxConfig.importedDoseForDate(a,'2026-01-05').amount,1);
+  assert.strictEqual(FluxConfig.importedDoseForDate(a,'2026-01-12').amount,2);
+  assert.strictEqual(FluxConfig.importedDoseForDate(a,'2025-12-31'),null);
+  assert.strictEqual(FluxConfig.importedDoseForDate(a,'2026-01-12','demo-beta'),null);
+  assert.strictEqual(FluxConfig.importedDoseForDate({id:a.id},'2026-01-12'),null);
+  FluxConfig.reset();
+});
+t('schedule: explicitly attributed taken logs cannot cross profiles',function(){
+  var p={id:'demo-daily',personId:'demo-alpha',active:false,startDate:'2026-01-01'};
+  var l={id:'synthetic',profileId:p.id,personId:'demo-beta',date:'2026-01-05'};
+  assert.strictEqual(FluxPeptides.schedule.isScheduled(p,'2026-01-05',{today:'2026-01-05',logs:[l],personId:'demo-alpha'}),false);
+});
 console.log('\n' + passed + ' tests passed');

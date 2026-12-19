@@ -69,6 +69,7 @@
       if (!l || l.skipped === true || l.skip === true) continue;
       if (String(l.status || '').toLowerCase() === 'skipped') continue;
       if (String(l.profileId) !== pid && String(l.peptideId) !== pid) continue;
+      if (p.personId && l.personId && String(p.personId)!==String(l.personId)) continue;
       if (dayFn(l) === ds) return true;
     }
     return false;
@@ -77,6 +78,8 @@
   function isScheduled(p, ds, opts) {
     opts = opts || {};
     if (!p || p.paused) return false;
+    if (opts.personId && p.personId && String(opts.personId)!==String(p.personId)) return false;
+    if (global.FluxConfig && typeof global.FluxConfig.profileFor==='function') p=global.FluxConfig.profileFor(p,opts.personId);
 
     var today = opts.today || todayLocal();
     var logs = opts.logs || [];
