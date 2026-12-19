@@ -25,10 +25,11 @@
       var compounds = [];
       function load(i) {
         if (i >= FluxBoot.modules.length) return Promise.resolve();
-        return new Promise(function (res) {
+        return new Promise(function (res, reject) {
           var s = document.createElement('script');
           s.src = FluxBoot.modules[i];
-          s.onload = s.onerror = function () { res(); };
+          s.onload = function () { res(); };
+          s.onerror = function () { reject(new Error('Failed to load ' + FluxBoot.modules[i])); };
           document.head.appendChild(s);
         }).then(function () { return load(i + 1); });
       }
@@ -36,7 +37,7 @@
         var S = FluxPeptides.schedule, today = S.todayLocal();
         var due = S.profilesForDay(compounds, today).filter(function (p) { return S.isScheduled(p, today, { today: today }); });
         out.textContent = 'Zone: ' + FluxConfig.timeZone() + '\nToday: ' + today + '\nDue today (' + due.length + '):\n' +
-          due.map(function (p) { return ' - ' + (p.name || p.id) + ' · ' + FluxPeptides.scheduleUi.daysLabel(p); }).join('\n');
+          due.map(function (p) { return ' - ' + (p.name || p.id) + ' · ' + FluxPeptides.scheduleUi.daysLabel(FluxConfig.profileFor(p)); }).join('\n');
       }
       function readFile(inp, cb) {
         var f = inp.files[0]; if (!f) return;
@@ -44,15 +45,20 @@
         r.onload = function () { try { cb(JSON.parse(r.result)); } catch (e) { out.textContent = 'Invalid JSON'; } };
         r.readAsText(f);
       }
+      function fail(err) {
+        status.className = 'err';
+        status.textContent = err.message;
+        out.textContent = '';
+      }
       load(0).then(function () {
         status.textContent = 'Modules loaded: ' + FluxBoot.modules.length + ' · cutoverReady=' + String(FluxUI.shell.cutoverReady);
         document.getElementById('settings').onchange = function () { readFile(this, function (j) { out.textContent = JSON.stringify(FluxConfig.applySettings(j)); render(); }); };
         document.getElementById('compounds').onchange = function () { readFile(this, function (j) { compounds = j.compounds || j; render(); }); };
         document.getElementById('demo').onclick = function () {
-          Promise.all(['fixtures/synthetic/settings-demo.json', 'fixtures/synthetic/profile-alpha.json'].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); }))
-            .then(function (a) { FluxConfig.applySettings(a[0]); compounds = a[1].compounds; render(); });
+          Promise.all(['fixtures/synthetic/settings-demo.json', 'fixtures/synthetic/profile-alpha.json'].map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('Demo fixture unavailable'); return r.json(); }); }))
+            .then(function (a) { FluxConfig.applySettings(a[0]); compounds = a[1].compounds; render(); }).catch(fail);
         };
-      });
+      }).catch(fail);
     })();
   </script>
 </body>

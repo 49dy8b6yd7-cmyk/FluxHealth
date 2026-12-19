@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node tests/run-tests.js",
     "privacy": "node tools/privacy-scan.js js fixtures tests tools docs",
-    "test:split": "python3 tests/test_split_private_app.py"
+    "test:split": "python3 tests/test_split_private_app.py",
+    "test:browser": "python3 tests/browser_smoke.py"
   }
 }

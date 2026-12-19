@@ -1,0 +1,20 @@
+name: Module verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  modules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run test:split
+      - run: npm run privacy
+      - run: python3 -m pip install playwright==1.56.0
+      - run: CHROME_BIN="$(command -v google-chrome)" npm run test:browser
