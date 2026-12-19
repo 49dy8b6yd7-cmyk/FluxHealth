@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "note": "Fictional test data. Not real health information.",
+  "profile": { "id": "demo-alpha", "displayName": "Demo Alpha" },
+  "compounds": [
+    { "id": "demo-daily", "name": "Demo Compound D", "scheduleMode": "daily", "startDate": "2026-01-01", "active": true },
+    { "id": "demo-weekly", "name": "Demo Compound W", "scheduleMode": "weekly", "startDate": "2026-01-05", "active": true, "perpetual": true },
+    { "id": "demo-52", "name": "Demo Compound C", "scheduleMode": "5on2off", "startDate": "2026-01-01", "daysOn": 5, "daysOff": 2, "active": true },
+    { "id": "demo-prn", "name": "Demo Compound P", "scheduleMode": "as_needed", "startDate": "2026-01-01", "active": true }
+  ],
+  "logs": [
+    { "id": "a-1", "profileId": "demo-alpha", "peptideId": "demo-daily", "date": "2026-01-02", "time": "08:00" },
+    { "id": "a-2", "profileId": "demo-alpha", "peptideId": "demo-weekly", "date": "2026-01-05", "time": "21:30" }
+  ],
+  "today": [
+    { "id": "t1", "name": "Demo Compound D", "time": "21:00" },
+    { "id": "t2", "name": "Demo Compound W", "time": "07:15" },
+    { "id": "t3", "name": "Demo Compound C", "time": "12:00", "done": true },
+    { "id": "t4", "name": "Demo Compound X", "time": "12:00" }
+  ]
+}

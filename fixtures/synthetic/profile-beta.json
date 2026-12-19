@@ -1,0 +1,10 @@
+{
+  "synthetic": true,
+  "note": "Fictional test data. Not real health information.",
+  "profile": { "id": "demo-beta", "displayName": "Demo Beta" },
+  "logs": [
+    { "id": "a-2", "profileId": "demo-alpha", "peptideId": "demo-weekly", "date": "2026-01-05", "time": "21:30" },
+    { "id": "b-1", "profileId": "demo-beta", "peptideId": "demo-daily", "date": "2026-01-03", "time": "09:00" },
+    { "id": "a-1", "profileId": "demo-alpha", "peptideId": "demo-daily", "date": "2026-01-02", "time": "08:30" }
+  ]
+}
