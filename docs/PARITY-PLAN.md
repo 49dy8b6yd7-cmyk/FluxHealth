@@ -9,3 +9,9 @@ Release requirements
 - Remove embedded private profile, history and attribution content from the release output. Treat the split ZIP as private. Scan all release files separately from the module CI check.
 - Repeat the browser comparison on the sanitized output. Check first-run onboarding, navigation back from Fasting, NEXT ordering, chip layout, file import/export and IndexedDB recovery. Cached dependencies do not certify offline startup.
 - Replace the legacy entry point only after those checks pass. Verify Pages returns the expected build and assets. Keep rollback available.
+
+## Private regression test
+
+Run tools/private-parity.py only with the verified private source and trusted React libraries outside the checkout. The test serves files in memory through Playwright request interception. It compares nine returning-user screens, synthetic backup functions and profile selection after reload. The integrated test variant runs js/core/restore-selection.js before React mounts. The standalone application is unchanged.
+
+The original boot sequence can select the first profile before IndexedDB restores a missing active selection. The test variant validates the saved owner before mounting. It also checks the synthetic selection after deleting only the localStorage selection key. The public harness tests missing, duplicate and unmatched selections. First-run Skip and Skip Setup and the Fasting style dismissal were also exercised separately in Chromium.

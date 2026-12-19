@@ -54,6 +54,12 @@ def run():
                 page.goto('http://localhost/probe.html')
                 page.wait_for_selector('body[data-test="' + expected + '"]', timeout=10000)
                 print('PASS synthetic harness', expected)
+                if expected == 'passed':
+                    page.add_script_tag(url='/js/core/restore-selection.js')
+                    page.add_script_tag(path=ROOT / 'tests/selection.js')
+                    if not page.evaluate('verifySelection()'):
+                        raise SystemExit('Selection checks failed')
+                    print('PASS IndexedDB selection recovery and owner guards')
                 page.close()
         finally:
             browser.close()
