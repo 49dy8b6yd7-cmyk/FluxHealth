@@ -81,6 +81,7 @@
     if (opts.personId && p.personId && String(opts.personId)!==String(p.personId)) return false;
     if (global.FluxConfig && typeof global.FluxConfig.profileFor==='function') p=global.FluxConfig.profileFor(p,opts.personId);
 
+    if (global.FluxSavedDays) p = global.FluxSavedDays(p);
     var today = opts.today || todayLocal();
     var logs = opts.logs || [];
     var logDayFn = opts.logDay || defaultLogDay;

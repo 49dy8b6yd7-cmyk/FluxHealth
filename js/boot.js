@@ -10,6 +10,7 @@
   /* Dependency order: core first, then peptide modules, then UI. */
   global.FluxBoot.modules = [
     'js/core/config.js',
+    'js/core/saved-days.js',
     'js/core/time.js',
     'js/core/next.js',
     'js/core/merge.js',

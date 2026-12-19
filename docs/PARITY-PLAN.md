@@ -15,3 +15,9 @@ Release requirements
 Run tools/private-parity.py only with the verified private source and trusted React libraries outside the checkout. The test serves files in memory through Playwright request interception. It compares nine returning-user screens, synthetic backup functions and profile selection after reload. The integrated test variant runs js/core/restore-selection.js before React mounts. The standalone application is unchanged.
 
 The original boot sequence can select the first profile before IndexedDB restores a missing active selection. The test variant validates the saved owner before mounting. It also checks the synthetic selection after deleting only the localStorage selection key. The public harness tests missing, duplicate and unmatched selections. First-run Skip and Skip Setup and the Fasting style dismissal were also exercised separately in Chromium.
+
+## Saved schedule guard
+
+Honor explicit saved weekdays, including legacy mode labels, before falling back to the weekday of the start date. Never use the compound name to infer a household schedule. Synthetic tests cover weekday selection, owner separation and non-mutation.
+
+The standalone source can supply private fallback values when the imported record has no amount. A public build cannot embed those values. Treat missing-field comparisons as a separate release gate. Do not mark release parity complete based on populated synthetic fixtures alone.

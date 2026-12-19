@@ -2,7 +2,7 @@
 /* Run: node tests/run-tests.js  (no dependencies). Loads the COMPLETE repository modules; synthetic fixtures only. */
 var fs = require('fs'), path = require('path'), assert = require('assert');
 var root = path.join(__dirname, '..');
-['core/config', 'core/time', 'core/next', 'core/merge', 'core/privacy',
+['core/config', 'core/saved-days', 'core/time', 'core/next', 'core/merge', 'core/privacy',
  'peptides/day', 'peptides/helpers', 'peptides/schedule', 'peptides/schedule-ui', 'peptides/tags', 'peptides/dose'
 ].forEach(function (m) { require(path.join(root, 'js', m + '.js')); });
 var alpha = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/synthetic/profile-alpha.json'), 'utf8'));
@@ -167,5 +167,20 @@ t('schedule: explicitly attributed taken logs cannot cross profiles',function(){
   var p={id:'demo-daily',personId:'demo-alpha',active:false,startDate:'2026-01-01'};
   var l={id:'synthetic',profileId:p.id,personId:'demo-beta',date:'2026-01-05'};
   assert.strictEqual(FluxPeptides.schedule.isScheduled(p,'2026-01-05',{today:'2026-01-05',logs:[l],personId:'demo-alpha'}),false);
+});
+t('schedule: saved weekdays survive legacy mode and remain immutable', function () {
+  const days = Object.freeze([2,4]);
+  const p = Object.freeze({id:'demo', personId:'alpha', startDate:'2026-01-01',
+    scheduleMode:'wfs', scheduleDays:days});
+  assert.strictEqual(S.isScheduled(p,'2026-01-05'),false);
+  assert.strictEqual(S.isScheduled(p,'2026-01-06'),true);
+  assert.strictEqual(S.isScheduled(p,'2026-01-08'),true);
+  assert.deepStrictEqual(p.scheduleDays,[2,4]);
+});
+t('schedule: explicit weekly day wins over start weekday', function () {
+  const p = {id:'demo',startDate:'2026-01-01',scheduleMode:'weekly',daysOfWeek:['Tuesday']};
+  assert.strictEqual(S.isScheduled(p,'2026-01-06'),true);
+  assert.strictEqual(S.isScheduled(p,'2026-01-08'),false);
+  assert.strictEqual(FluxSavedDays({scheduleMode:'weekly',daysOfWeek:[]}).scheduleMode,'weekly');
 });
 console.log('\n' + passed + ' tests passed');
