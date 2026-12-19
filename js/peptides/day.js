@@ -1,6 +1,6 @@
 /**
  * Flux Health — log-day helpers (Phase 4/9, Phase 14: time zone from FluxConfig)
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com; Phase 14 refactor: Perplexity
+ * Attribution (this pass only): Grok; Phase 14 refactor: Perplexity
  */
 (function (global) {
   'use strict';

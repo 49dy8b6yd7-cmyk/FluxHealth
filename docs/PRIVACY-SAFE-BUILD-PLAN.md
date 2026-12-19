@@ -10,6 +10,6 @@ Plan
 3. Record source hash, derived hash, commit and version label (derived from 2.01.91; no artificial version bump).
 4. Verify parity in a real browser using synthetic data: version, Home chips/NEXT, profile switching, import/export, routes, storage separation.
 5. Only then wire modules, extract CSS and perform the thin-shell cutover.
-6. No canonical backups (Me/Juana/Merged) in the repository.
+6. No canonical backups (individual or merged) in the repository.
 
-Status: steps 1-6 blocked, see PHASE12.md.
+Exact private source verified and split. See PARITY-PLAN.md for release gates.

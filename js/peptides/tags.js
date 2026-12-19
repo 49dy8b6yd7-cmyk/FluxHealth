@@ -2,7 +2,7 @@
  * Flux Health — Active card purpose tags (Phase 9)
  * Pure helpers: filter, abbreviate, cap at 4 (Wolverine-style density).
  * Progressive: does not override monolith when already present.
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com
+ * Attribution (this pass only): Grok
  */
 (function (global) {
   'use strict';

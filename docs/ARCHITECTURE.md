@@ -9,11 +9,11 @@ Layout
 - js/peptides/{catalog,day,dose,helpers,schedule,schedule-ui,tags}.js: extracted peptide modules (Phases 2-10)
 - js/data/: static non-private data helpers
 - data/protocols*.json: public protocol definitions only
-- css/: reserved; extraction after QA
+- css/: 14 extracted stylesheets under extracted-2.01.91/
 - docs/: architecture, parity plan, version record
 
 Rules
 - Monolith stays live; modules load progressively and must prefer-hook without replacing monolith behavior.
-- No private health data, Me/Juana/Merged backups or sensitive info in this repository (see .gitignore).
+- No private health data, individual or merged backups or sensitive info in this repository (see .gitignore).
 - Thin-shell cutover happens last, only after exact-byte transfer and runtime parity pass.
 - Drive is the source of truth for the accepted app and canonical data.

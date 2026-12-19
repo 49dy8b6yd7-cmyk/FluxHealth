@@ -1,6 +1,6 @@
 /**
  * Flux Health — default protocols (main / Pages)
- * Attribution (this pass only): Grok - hart.oracle-06@icloud.com
+ * Attribution (this pass only): Grok
  */
 (function (global) {
   'use strict';

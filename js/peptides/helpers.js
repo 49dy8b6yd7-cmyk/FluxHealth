@@ -3,7 +3,7 @@
  * Progressive: does not override monolith definitions when already present.
  * Compound-specific behavior (default route, max sprays/day, IU per spray) is data, supplied through
  * FluxConfig.compoundRules (imported settings), not hard-coded here.
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com; Phase 14 refactor: Perplexity
+ * Attribution (this pass only): Grok; Phase 14 refactor: Perplexity
  */
 (function (global) {
   'use strict';

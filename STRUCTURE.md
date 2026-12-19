@@ -1,4 +1,4 @@
-# Flux Health structure (Phase 14)
+# Flux Health structure
 
 Runtime: `index.html` monolith (live build 2.01.88). Modules are progressive; thin-shell cutover is NOT done.
 
@@ -12,7 +12,10 @@ Runtime: `index.html` monolith (live build 2.01.88). Modules are progressive; th
 - `data/` public protocol JSON only
 - `fixtures/synthetic/` fictional profiles and demo settings
 - `tests/run-tests.js` Node tests over the complete modules; `tools/privacy-scan.js` CI privacy gate
-- `css/` unchanged; extraction waits for browser parity
+- `css/` 14 ordered, extracted stylesheets in extracted-2.01.91/ for integration testing
 - `docs/` version record, parity plan, privacy-safe build plan
 
-Personal settings (time zone, perpetual items, per-compound rules) are imported through `FluxConfig.applySettings`, never committed.
+- tools/split-private-app.py performs reversible extraction to a private ZIP outside the checkout
+- .github/workflows/test.yml runs Node, Python, privacy and Chromium checks
+
+Personal settings (time zone, perpetual items, per-compound rules) are imported through `FluxConfig.applySettings`, in the modular harness. Legacy index.html has separate behavior.

@@ -1,6 +1,6 @@
 /**
  * Flux Health boot — module registry (Phase 14)
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com; Phase 14 refactor: Perplexity
+ * Attribution (this pass only): Grok; Phase 14 refactor: Perplexity
  */
 (function (global) {
   'use strict';

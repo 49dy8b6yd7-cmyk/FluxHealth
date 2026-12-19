@@ -1,7 +1,7 @@
 /**
  * Flux Health — dose label helpers (Phase 10)
  * Pure formatting only. Progressive: does not override monolith.
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com
+ * Attribution (this pass only): Grok
  */
 (function (global) {
   'use strict';

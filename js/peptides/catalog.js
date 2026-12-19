@@ -2,7 +2,7 @@
  * Flux Health — peptide protocol catalog module
  * Loads data/protocols-part1.json + part2.json and merges.
  * Safe parallel to monolith (does not replace runtime until wired).
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com
+ * Attribution (this pass only): Grok
  */
 (function (global) {
   'use strict';

@@ -3,7 +3,7 @@
  * Pure helpers for "is this peptide on today's Home/Daily list?"
  * Perpetual items come from p.perpetual / p.noEndDate or FluxConfig.perpetualIds (imported settings).
  * Time zone comes from FluxConfig.
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com; Phase 14 refactor: Perplexity
+ * Attribution (this pass only): Grok; Phase 14 refactor: Perplexity
  */
 (function (global) {
   'use strict';

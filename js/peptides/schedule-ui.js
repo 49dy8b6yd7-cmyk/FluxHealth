@@ -1,7 +1,7 @@
 /**
  * Flux Health — schedule chip labels (Phase 10)
  * Mirrors Active card pcxDaysLabel compact format. Pure.
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com
+ * Attribution (this pass only): Grok
  */
 (function (global) {
   'use strict';

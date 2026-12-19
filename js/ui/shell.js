@@ -1,7 +1,7 @@
 /**
  * Flux Health — UI shell markers for thin-shell split (Phase 14)
  * Runtime remains the monolith index.html until verified parity. thin-shell.html is a harness only.
- * Attribution (this pass only): Grok - dominiquemenchaca1@gmail.com; Phase 14 refactor: Perplexity
+ * Attribution (this pass only): Grok; Phase 14 refactor: Perplexity
  */
 (function (global) {
   'use strict';
