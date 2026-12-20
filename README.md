@@ -4,10 +4,10 @@
 **Repo:** https://github.com/49dy8b6yd7-cmyk/FluxHealth
 
 ## Versions (verified 2026-12-19)
-- Public Pages `main/index.html`: v2.01.97, live build verified.
-- Accepted source in Google Drive: v2.01.97.
-- Public runtime SHA-256: `e36c03b0c5965a922a15465da48fde09b96c8f4979cf27d35398a4a24374b779`.
-- Runtime commit: `7dec4dd8cb25b5a00b5b6287d4c2103777fd8c41`.
+- Public Pages `main/index.html`: v2.01.98, live build verified.
+- Accepted source in Google Drive: v2.01.98.
+- Public runtime SHA-256: `196ad1f16815c31c6e9d9c3700689b04fe79ae8c5a08318d5391d3a26e00a721`.
+- Runtime commit: `0133c428a900e553b6aa24c7d1621020c76c2ab7`.
 - Version details: [docs/VERSION-DISCREPANCY.md](docs/VERSION-DISCREPANCY.md)
 
 ## Develop and test
