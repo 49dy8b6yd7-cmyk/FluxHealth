@@ -1,8 +1,8 @@
 # Current version verification — 2026-12-19
 
-- Accepted Drive version and public Pages runtime: **v2.01.97**.
-- Runtime commit `7dec4dd8cb25b5a00b5b6287d4c2103777fd8c41`; index SHA-256 `e36c03b0c5965a922a15465da48fde09b96c8f4979cf27d35398a4a24374b779`.
-- GitHub Actions module verification succeeded; live Pages displayed the v2.01.97 build after refresh.
+- Accepted Drive version and public Pages runtime: **v2.01.98**.
+- Runtime commit `0133c428a900e553b6aa24c7d1621020c76c2ab7`; index SHA-256 `196ad1f16815c31c6e9d9c3700689b04fe79ae8c5a08318d5391d3a26e00a721`.
+- JavaScript syntax and isolated Home regression tests passed for the runtime; live Pages displayed v2.01.98 and Today/Tomorrow toggled correctly. Workflow-specific result and full imported-profile/device certification were not verified.
 - Repository and Pages remain public. Full imported-profile and device parity are not independently recertified.
 - Every LOCK/456 must update or verify the actual runtime, in addition to Drive, and verify the deployed version.
 
