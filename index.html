@@ -5,7 +5,7 @@
 <meta name="flux-needle-history-rule" content="chronological-decrement">
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
-<meta name="flux-build" content="FINAL-CLEAN-2026-12-19-V20197-STANDALONE"/>
+<meta name="flux-build" content="FINAL-CLEAN-2026-12-19-V20198-STANDALONE"/>
 
 
 <meta content="yes" name="mobile-web-app-capable"/>
@@ -3669,11 +3669,11 @@ button.supply-minus, button.supply-plus,
 </style>
 <script id="flux-app-version">
 
-window.FLUX_APP_VERSION = "2.01.97";
+window.FLUX_APP_VERSION = "2.01.98";
 
 
-window.FLUX_APP_BUILD = "FINAL-CLEAN-2026-12-19-V20197-STANDALONE";
-window.FLUX_APP_VERSION_LABEL = "v2.01.97";
+window.FLUX_APP_BUILD = "FINAL-CLEAN-2026-12-19-V20198-STANDALONE";
+window.FLUX_APP_VERSION_LABEL = "v2.01.98";
 
 window.FLUX_REDDIT_SOURCE = {
   "pep-bpc": {
@@ -4311,7 +4311,7 @@ window.fluxStacksFor = function(p){
   }catch(e){ return []; }
 };
 
-window.FLUX_CHANGELOG=[{version:window.FLUX_APP_VERSION,build:window.FLUX_APP_BUILD,summary:"Public release: effective-dated dose editing and consistent Home/Active dose display; personal profile data stays in user storage."}];
+window.FLUX_CHANGELOG=[{version:window.FLUX_APP_VERSION,build:window.FLUX_APP_BUILD,summary:"Public release: approved Home schedule layout and per-slot tracking; personal profile data stays in user storage."}];
 window.fluxLatestChangelog = function(){
   try { return (window.FLUX_CHANGELOG && window.FLUX_CHANGELOG[0]) || null; } catch(e){ return null; }
 };
@@ -11313,6 +11313,94 @@ var HOME_TOP_DEFAULT_ORDER = HOME_TOP_SECTIONS.map(function(s){ return s.id; });
    Standalone renderer used by both the Home section and the main menu. Keeping one
    implementation prevents the main-menu route from drifting out of sync with Home.
 */
+/* HOME-LOCK-2026-12-19: presentation and profile/date/slot-derived state. */
+function fluxHomeHM(value){
+  var m=String(value||"").trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+  if(!m)return "";var hr=+m[1],mn=+m[2],ap=(m[3]||"").toUpperCase();
+  if(ap){if(hr<1||hr>12)return "";hr=hr%12+(ap==="PM"?12:0);}
+  if(hr>23||mn>59)return "";return String(hr).padStart(2,"0")+":"+String(mn).padStart(2,"0");
+}
+function fluxHomeSlotTimes(p,day,fallback){
+  var ts=Array.isArray(p.scheduleTimes)&&p.scheduleTimes.length?p.scheduleTimes:Array.isArray(p.times)?p.times:[];
+  var out=ts.map(function(s){return typeof s==="string"?{time:s}:s;}).filter(function(s){return s&&(!s.from||day>=String(s.from).slice(0,10))&&(!s.until||day<=String(s.until).slice(0,10));}).map(function(s){return Object.assign({},s,{time:fluxHomeHM(s.time||s.targetTime)});}).filter(function(s){return s.time;});
+  if(!out.length && !ts.length){var t=fluxHomeHM(fallback);if(t)out=[{time:t}];}
+  var seen={};return out.filter(function(s){if(seen[s.time])return false;seen[s.time]=true;return true;}).sort(function(a,b){return a.time.localeCompare(b.time);});
+}
+function fluxHomeIsSkip(e){return !!(e&&(e.skipped===true||e.skip===true||String(e.status||"").toLowerCase()==="skipped"||String(e.site||"").toLowerCase()==="skipped"));}
+function fluxHomeLogDay(e){try{return typeof fluxLogDay==="function"?fluxLogDay(e):String(e.localDate||e.date||"").slice(0,10);}catch(_){return "";}}
+function fluxHomeActualTime(e){var raw=e&&(e.loggedAt||e.at||e.date)||"";if(!/T\d{2}:\d{2}/.test(raw))return "";var dt=new Date(raw);return isNaN(dt.getTime())?"":String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0");}
+function fluxHomeStates(times,events){
+  var by={},legacy=[];
+  (events||[]).forEach(function(e){if(!e)return;var t=fluxHomeHM(e.scheduledTime||e.slotTime);
+    if(t){if(times.some(function(s){return s.time===t;})&&(!by[t]||fluxHomeIsSkip(by[t])&&!fluxHomeIsSkip(e)))by[t]=e;}
+    else legacy.push(e);
+  });
+  return times.map(function(s){var e=by[s.time]||legacy.shift()||null;return Object.assign({},s,{event:e,done:!!e&&!fluxHomeIsSkip(e),skipped:fluxHomeIsSkip(e),label:fmtTime12(e&&!fluxHomeIsSkip(e)?(fluxHomeActualTime(e)||s.time):s.time)});});
+}
+function fluxHomeSuppStates(m,day,fallback){
+  var times=fluxHomeSlotTimes(m,day,fallback);
+  var events=(m.homeSlotEvents||[]).filter(function(e){return e&&e.localDate===day;});
+  var states=fluxHomeStates(times,events);
+  if(!events.length&&(m.takenDates||[]).indexOf(day)!==-1){
+    // Legacy day-level records supply no actual clock; never fabricate one.
+    if(states.length)states[0]=Object.assign({},states[0],{done:m.lastSkip!==day,skipped:m.lastSkip===day,label:fmtTime12(states[0].time)});
+  }
+  return states;
+}
+function fluxHomeName(p){
+  var name=String(p.displayName||p.nickname||p.shortName||p.name||"Item");
+  if(/^CJC\/IPA\b/i.test(name))return "CJC/IPA";
+  return name;
+}
+function fluxHomeStats(rows){
+  var total=0,logged=0,skipped=0;
+  rows.forEach(function(r){if(r.asNeeded||r.nasalFlexible)return;(r.slotStates||[]).forEach(function(s){total++;if(s.done)logged++;else if(s.skipped)skipped++;});});
+  return {total:total,logged:logged,skipped:skipped,due:Math.max(0,total-logged-skipped)};
+}
+function fluxHomeDoseParts(row){
+  var p=row.item||{}, raw=String(row.dose||"").replace(/\s*·\s*\[Fasted\]/gi,"");
+  if(row.kind==="supplement")raw=fluxFormatSuppDose(p)||String(p.dose||"");
+  var mass=(raw.match(/\(([^()]*)\)/)||[])[1]||"";
+  var front=raw.replace(/\s*\([^)]*\)/g,"").trim();
+  var m=front.match(/^(\d+(?:\.\d+)?)\s+([^\s·]+)/);
+  if(!m){var only=front.match(/^\d+(?:\.\d+)?$/);return {quantity:only?only[0]:"—",unit:"",mass:"",detail:only?"":front};}
+  if(row.kind==="supplement"){
+    mass="";
+    var factor=Number(p.gramsPerScoop);
+    if(/^scoops?$/i.test(m[2])&&factor>0&&isFinite(factor))mass=String(Math.round(Number(m[1])*factor*10000)/10000)+" g";
+  }
+  return {quantity:m[1],unit:m[2],mass:mass.replace(/\s*[•·]\s*/g," · "),detail:""};
+}
+function fluxHomeLocalAt(day,time){var a=String(day).split("-").map(Number),b=fluxHomeHM(time).split(":").map(Number);return a.length===3&&b.length===2?new Date(a[0],a[1]-1,a[2],b[0],b[1]):null;}
+function fluxHomeFasting(row,day,now){
+  if(!row.fasted)return null;
+  var p=row.item||{},states=row.slotStates||[],latest=null,cut=null,next=null;
+  function interval(s,k){var n=s[k]!=null?s[k]:p[k];return n!==""&&n!=null&&isFinite(Number(n))&&Number(n)>=0?Number(n):null;}
+  function fmt(d){var same=todayStr(d)===day;return (same?"":d.toLocaleDateString([],{weekday:"short"})+" ")+fmtTime12(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"));}
+  states.forEach(function(s){
+    if(!(s.fasted||p.fasted||p.requiresFasted))return;
+    if(s.done&&s.event&&!fluxHomeIsSkip(s.event)){var d=new Date(s.event.loggedAt||s.event.date||"");if(!isNaN(d.getTime())&&interval(s,"fastingAfterMinutes")!==null&&(!latest||d>latest)){latest=d;cut=interval(s,"fastingAfterMinutes");}}
+    if(!s.done&&!s.skipped&&!next)next=s;
+  });
+  var left="",right="Interval not set";
+  if(latest&&cut!==null){var end=new Date(+latest+cut*60000);if(now<end)return {left:"",right:"Eat After "+fmt(end)};left=fmt(end)+" ✓";}
+  if(next){var pre=interval(next,"fastingBeforeMinutes"),at=fluxHomeLocalAt(day,next.time);if(pre!==null&&at)right="Eat By "+fmt(new Date(+at-pre*60000));else if(interval(next,"fastingAfterMinutes")!==null)right="After log";}
+  else if(left)right="Window complete";
+  return {left:left,right:right};
+}
+function fluxHomeSuppEvent(m,day,time,skip,now){
+  var events=(m.homeSlotEvents||[]).slice();
+  if(events.some(function(e){return e.localDate===day&&e.scheduledTime===time;}))return m;
+  if(!events.some(function(e){return e.localDate===day;})&&(m.takenDates||[]).indexOf(day)!==-1){
+    var legacy=fluxHomeSuppStates(m,day,time)[0];if(legacy&&legacy.time!==time)events.push({id:uid(),localDate:day,scheduledTime:legacy.time,status:legacy.skipped?"skipped":"logged",legacy:true});
+  }
+  events.push({id:uid(),localDate:day,scheduledTime:time,at:now.toISOString(),status:skip?"skipped":"logged",dose:String(m.dose||""),gramsPerScoop:m.gramsPerScoop});
+  var updated=Object.assign({},m,{homeSlotEvents:events});
+  var states=fluxHomeSuppStates(updated,day,time);
+  if(states.length&&states.every(function(s){return s.done;})&&(m.takenDates||[]).indexOf(day)<0)updated.takenDates=(m.takenDates||[]).concat([day]);
+  return updated;
+}
+
 function DailyProtocolScreen(props){
   var embedded = !!props.embedded;
   var focusMode = !!props.focusMode;
@@ -11325,6 +11413,8 @@ function DailyProtocolScreen(props){
   var _dpSortMode=useState("chrono"); var dpSortMode=_dpSortMode[0], setDpSortMode=_dpSortMode[1];
   var _dpLayoutMode=useState("sections"); var dpLayoutMode=_dpLayoutMode[0], setDpLayoutMode=_dpLayoutMode[1];
   var _dpSprayPick=useState(null); var dpSprayPick=_dpSprayPick[0], setDpSprayPick=_dpSprayPick[1]; /* {item, sprays} for nasal session log */
+  var _homeDay=useState("today"),homeDay=_homeDay[0],setHomeDay=_homeDay[1];
+  var _homeTick=useState(0);useEffect(function(){if(!embedded)return;var id=setInterval(function(){_homeTick[1](function(n){return n+1;});},15000);return function(){clearInterval(id);};},[embedded]);
   var nowDP=new Date(), todayDP=todayStr(nowDP);
   function dpParseDate(ds){if(!ds)return null;var a=String(ds).slice(0,10).split("-").map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2]):null;}
   function dpLocalDate(d){var z=function(n){return String(n).padStart(2,"0")};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
@@ -11787,7 +11877,7 @@ function DailyProtocolScreen(props){
     if(x.kind==="peptide"){
       /* Multi-dose: log skip for the next pending slot only (same selection as LOG), do not remove the whole entry */
       var slotTime = x.time || x.scheduledTime || "";
-      if(x.slotsTotal>1 && x.item && Array.isArray(x.item.scheduleTimes)){
+      if(!x.__fluxExplicitSlot&&x.slotsTotal>1 && x.item && Array.isArray(x.item.scheduleTimes)){
         var nextT = null;
         x.item.scheduleTimes.forEach(function(st){
           if(nextT||!st||!st.time)return;
@@ -11814,7 +11904,7 @@ function DailyProtocolScreen(props){
       try{
         var _apS=typeof fluxActivePersonId==="function"?fluxActivePersonId():"person-me";
         var _skipEntry={id:"skip-"+String(x.id||"")+"-"+String(todayDP)+"-"+Date.now(),profileId:(x.item&&x.item.id)||x.id,peptideId:(x.item&&x.item.id)||x.id,name:(x.item&&x.item.name)||x.name||"",date:new Date().toISOString(),amount:0,unit:"units",skipped:true,scheduled:true,scheduledTime:slotTime||null,source:"Daily Protocol",personId:_apS,site:"Skipped",note:"Skipped dose"};
-        if(typeof setPeptideLogs==="function") setPeptideLogs((peptideLogs||[]).concat([_skipEntry]));
+        if(typeof setPeptideLogs==="function") setPeptideLogs(function(prev){return (prev||[]).concat([_skipEntry]);});
         else if(typeof setLogs==="function") setLogs(function(prev){ return (Array.isArray(prev)?prev:[]).concat([_skipEntry]); });
       }catch(eR){}
       try{ if(typeof setDpSkips==="function") setDpSkips(next.slice()); }catch(eS){}
@@ -12067,7 +12157,7 @@ function DailyProtocolScreen(props){
     var total=sSlots+uTotal, logged=sLogged+uDone;
     return {scheduled:sSlots, supplements:uTotal, total:total, logged:logged, skipped:sSkipped, due:Math.max(0,total-logged-sSkipped)};
   })();
-  if(focusMode){
+  if(focusMode&&!embedded){
     var pending=todayItems.filter(function(x){return x&&!x.done&&!x.skipped;});
     if(pending.length){
       var nextOne=pending[0];
@@ -12157,7 +12247,7 @@ function DailyProtocolScreen(props){
         else if(x.item&&Array.isArray(x.item.scheduleTimes)&&x.item.scheduleTimes.length) _times=x.item.scheduleTimes;
         else if(p&&Array.isArray(p.times)&&p.times.length) _times=p.times;
         else if(p&&Array.isArray(p.scheduleTimes)&&p.scheduleTimes.length) _times=p.scheduleTimes;
-        if(_times.length>1){
+        if(_times.length>1&&!x.__fluxExplicitSlot){
           var _doneSlots={};
           (peptideLogs||[]).forEach(function(l){
             if(!l)return;
@@ -12201,7 +12291,7 @@ function DailyProtocolScreen(props){
           if(x.nasalMax!=null) entry.useMax=Number(x.nasalMax)||3;
         }
       }catch(eN){}
-      setPeptideLogs(peptideLogs.concat([entry]));
+      setPeptideLogs(function(prev){return (prev||[]).concat([entry]);});
       /* Shared Reta: deduct inventoryUnitsRemaining on ALL retatrutide profiles (Me+secondary) */
       try{
         if(p&&/reta/i.test(String(p.name||p.id||""))){
@@ -12293,6 +12383,84 @@ function DailyProtocolScreen(props){
   var nextLabelDP=nextAllDP?(nextAllDP.date===todayDP?"Today · "+fmtTime12(nextAllDP.time):fmtDate(nextAllDP.date)+" · "+fmtTime12(nextAllDP.time)):"Nothing scheduled";
   var pepCount=todayItems.filter(function(x){return x.kind==="peptide";}).length;
   var suppCount=todayItems.filter(function(x){return x.kind==="supplement";}).length;
+  /* HOME-LOCK v2.01.98: the same schedule rows drive split and unified views. */
+  if(embedded){
+    var viewingTomorrow=homeDay==="tomorrow", selectedDay=viewingTomorrow?tomorrowDP:todayDP;
+    function enriched(r,ds){
+      var p=r.item||{}, states;
+      if(r.kind==="supplement")states=fluxHomeSuppStates(p,ds,r.time);
+      else if(r.asNeeded||r.nasalFlexible)return Object.assign({},r,{name:fluxHomeName(p),slotStates:[]});
+      else{
+        var times=fluxHomeSlotTimes(p,ds,p.targetTime||r.time);if(!times.length&&r.time)times=[{time:fluxHomeHM(r.time),fasted:r.fasted}].filter(function(s){return s.time;});
+        var logs=peptideLogs.filter(function(l){return l&&(String(l.profileId)===String(p.id)||String(l.peptideId)===String(p.id))&&String(l.personId||"person-me")===String(activePersonIdDP)&&fluxHomeLogDay(l)===ds;});
+        states=fluxHomeStates(times,logs);
+        if(!logs.length&&dpIsSkipped(p.id,ds))states=states.map(function(s){return Object.assign({},s,{skipped:true});});
+      }
+      var remaining=states.filter(function(s){return !s.done&&!s.skipped;}), doneN=states.filter(function(s){return s.done;}).length;
+      var out=Object.assign({},r,{name:fluxHomeName(p),slotStates:states,slotsTotal:states.length,slotsDone:doneN,done:states.length>0&&!remaining.length&&doneN===states.length,skipped:states.length>0&&!remaining.length&&doneN<states.length,time:remaining[0]?remaining[0].time:(states[0]&&states[0].time)||r.time});
+      if(out.done&&r.kind==="peptide"){
+        var actual=states.map(function(s){return s.event;}).filter(Boolean);
+        if(actual.length&&actual.every(function(e){return e.amount===actual[0].amount&&e.unit===actual[0].unit;})&&typeof pepDoseLabel==="function")out.dose=pepDoseLabel(actual[0].amount,actual[0].unit,p);
+      }
+      return out;
+    }
+    var rows=(viewingTomorrow?tomorrowItems:todayItems).map(function(r){return enriched(r,selectedDay);}).filter(function(r){return r.asNeeded||r.nasalFlexible||(r.slotStates&&r.slotStates.length);});
+    rows.sort(function(a,b){if(!!(a.done||a.skipped)!==!!(b.done||b.skipped))return (a.done||a.skipped)?1:-1;return dpSortMode==="alpha"?a.name.localeCompare(b.name):String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name);});
+    var stats=fluxHomeStats(rows), ratio=stats.total?stats.logged/stats.total:0;if(focusMode&&!viewingTomorrow){var first=rows.find(function(r){return !r.done&&!r.skipped;});if(first)rows=rows.filter(function(r){return r===first||r.done||r.skipped;});}
+    function timeMark(kind){return h("span",{className:"fh-icon "+kind,"aria-label":kind==="meal"?"With Food":kind==="sun"?"Daytime":"Evening"},kind==="meal"?h("svg",{width:12,height:13,viewBox:"0 0 16 18",fill:"none",stroke:"currentColor",strokeWidth:1.35,strokeLinecap:"round","aria-hidden":true},h("path",{d:"M2 1V7Q2 9 5 9V17 M5 1V7 M8 1V7Q8 9 5 9 M14 1Q10 4 10 10H14V17 M14 1V10"})):kind==="sun"?"☀":"☾");}
+    function action(r,skip){
+      if(viewingTomorrow)return;
+      if(r.nasalFlexible||r.asNeeded){if(!skip){var defS=2;try{var per=fluxNasalPerUseMcg(r.item),mps=fluxMcgPerSpray(r.item);if(per>0&&mps>0)defS=Math.max(1,Math.round(per/mps));}catch(e){}setDpSprayPick({item:r,sprays:defS});}return;}
+      var next=r.slotStates.find(function(s){return !s.done&&!s.skipped;});if(!next)return;
+      if(r.kind==="supplement"){
+        setMedications(function(prev){return (prev||[]).map(function(m){return m.id===r.item.id&&String(m.personId||"person-me")===String(activePersonIdDP)?fluxHomeSuppEvent(m,selectedDay,next.time,skip,new Date()):m;});});
+      }else{
+        var it=Object.assign({},r,{time:next.time,scheduledTime:next.time,__fluxExplicitSlot:true});
+        if(skip)skipItemDP(it);else logItemDP(it);
+      }
+    }
+    function renderCard(r){
+      var p=r.item||{},parts=fluxHomeDoseParts(r), states=r.slotStates||[];
+      var now=nowDP, overdue=!viewingTomorrow&&states.some(function(s){var at=fluxHomeLocalAt(selectedDay,s.time);return !s.done&&!s.skipped&&at&&at<now;});
+      var kinds=[];states.forEach(function(s){var tag=Number(s.time.slice(0,2))<17?"sun":"moon";if(kinds.indexOf(tag)<0)kinds.push(tag);});
+      if(r.kind==="supplement"&&String(p.mealContext||"")==="with_food"&&p.homeShowFood!==false)kinds.push("meal");
+      var remaining=states.filter(function(s){return !s.done&&!s.skipped;});
+      var nextIndex=remaining.length?states.indexOf(remaining[0])+1:0;
+      var fasting=fluxHomeFasting(r,selectedDay,now);
+      var state=r.done?" done":r.skipped?" skipped":overdue?" overdue":"";
+      return h("article",{key:r.kind+"-"+r.id,className:"fh-dose-card"+state},
+        h("div",{className:"fh-dose-tile"},h("strong",null,parts.quantity),h("span",null,parts.unit)),
+        h("div",{className:"fh-info"},
+          h("div",{className:"fh-name-row"},h("span",{className:"fh-name",title:r.name},r.name),h("span",{className:"fh-icons"},kinds.map(function(k){return h(React.Fragment,{key:k},timeMark(k));})),parts.mass&&h("span",{className:"fh-mass"},parts.mass)),
+          h("div",{className:"fh-chips"},
+            r.kind==="peptide"&&h("span",{className:"fh-chip route"},r.nasalFlexible?"NASAL":/subcutaneous|subq/i.test(String(p.route||r.routeTag))?"SUBQ":String(p.route||r.routeTag||"").toUpperCase()),
+            states.map(function(s){var a=fluxHomeLocalAt(selectedDay,s.time);return h("span",{key:s.time,className:"fh-chip"+(s.done?" completed":s.skipped?" is-skipped":!viewingTomorrow&&a&&a<now?" late":"")},s.label+(s.done?" ✓":s.skipped?" ↷":""));}),
+            (r.asNeeded||r.nasalFlexible)&&h("span",{className:"fh-chip"},"As needed"),
+            parts.detail&&h("span",{className:"fh-detail"},parts.detail)
+          )
+        ),
+        h("div",{className:"fh-actions"},
+          viewingTomorrow?h("span",{className:"fh-planned"},"Planned"):r.done?h("span",{className:"fh-state completed"},(states.length&&states[states.length-1].event&&fluxHomeActualTime(states[states.length-1].event)?states[states.length-1].label:"Done")+" ✓"):r.skipped?h("span",{className:"fh-state is-skipped"},"↷ Skipped"):
+              [h("button",{key:"log",type:"button",className:"fh-log",onClick:function(){action(r,false);},"aria-label":"Log "+r.name},states.length>1?"LOG "+nextIndex+"/"+states.length:"✓ LOG"),!(r.asNeeded||r.nasalFlexible)&&h("button",{key:"skip",type:"button",className:"fh-skip",onClick:function(){action(r,true);},"aria-label":"Skip "+r.name},"SKIP")]
+        ),
+        fasting&&h("div",{className:"fh-fasting"},h("span",{className:"fh-fast-label"},timeMark("meal"),r.name+" Fasting"),fasting.left&&h("span",{className:"fh-fast-completed"},fasting.left),h("span",{className:"fh-fast-status"},fasting.right))
+      );
+    }
+    function group(label,items){
+      if(!items.length)return null;
+      var scheduled=items.filter(function(x){return !(x.asNeeded||x.nasalFlexible);}),asNeeded=items.filter(function(x){return x.asNeeded||x.nasalFlexible;});
+      return h("section",{className:"fh-group",key:label},h("h3",null,label+" · "+items.length),scheduled.length>0&&h("div",{className:"fh-subhead"},"SCHEDULED · "+scheduled.length),scheduled.map(renderCard),asNeeded.length>0&&h("div",{className:"fh-subhead"},"AS NEEDED · "+asNeeded.length),asNeeded.map(renderCard));
+    }
+    return h("div",{className:"flux-home-v20198"},
+      h("div",{className:"fh-days",role:"group","aria-label":"Schedule day"},["today","tomorrow"].map(function(k){return h("button",{key:k,type:"button",className:homeDay===k?"selected":"",onClick:function(){setHomeDay(k);},"aria-pressed":homeDay===k},k==="today"?"Today":"Tomorrow");})),
+      h("div",{className:"fh-progress"},h("div",{className:"fh-ring",style:{background:"conic-gradient(#49dff5 "+(ratio*360)+"deg,#183b4e 0deg)"}},h("span",null,stats.logged+"/"+stats.total)),h("div",null,h("strong",null,viewingTomorrow?stats.total+" Planned":stats.due+" Due"),h("div",null,stats.logged+" of "+stats.total+" Logged "+(viewingTomorrow?"Tomorrow":"Today")))),
+      h("div",{className:"fh-schedule-heading"},h("span",null,(viewingTomorrow?"TOMORROW'S":"TODAY'S")+" FULL SCHEDULE"),h("span",null,"·"),h("span",{className:"fh-due"},stats.due+" DUE"),h("span",null,"·"),h("span",{className:"fh-total"},stats.logged+"/"+stats.total+" LOGGED")),
+      h("div",{className:"fh-schedule"},h("div",{className:"fh-toolbar"},h("span",null,"Sort"),["chrono","alpha"].map(function(k){return h("button",{key:k,type:"button",className:dpSortMode===k?"selected":"",onClick:function(){setDpSortMode(k);},"aria-pressed":dpSortMode===k},k==="chrono"?"TIME":"A–Z");}),h("span",{className:"fh-view-label"},"View"),["sections","unified"].map(function(k){return h("button",{key:k,type:"button",className:"fh-view "+(dpLayoutMode===k?"selected":""),onClick:function(){setDpLayoutMode(k);},"aria-pressed":dpLayoutMode===k},k==="sections"?"SPLIT":"ONE LIST");})),
+        rows.length?(dpLayoutMode==="unified"?group("ALL ITEMS",rows):[group("PEPTIDES",rows.filter(function(x){return x.kind==="peptide";})),group("SUPPLEMENTS",rows.filter(function(x){return x.kind==="supplement";}))]):h("div",{className:"fh-empty"},"Nothing scheduled.")
+      ),
+      dpSprayPick&&ReactDOM.createPortal(h("div",{className:"overlay",style:{zIndex:2147483000}},h("div",{className:"sheet",style:{maxWidth:360,margin:"auto",padding:16}},h("div",{className:"flux-label"},"NASAL SESSION"),h("h3",null,dpSprayPick.item.name),h("div",null,"How many sprays?"),h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",margin:"12px 0"}},h("button",{className:"btn btn-ghost",onClick:function(){setDpSprayPick(Object.assign({},dpSprayPick,{sprays:Math.max(1,dpSprayPick.sprays-1)}));}},"−"),String(dpSprayPick.sprays),h("button",{className:"btn btn-ghost",onClick:function(){setDpSprayPick(Object.assign({},dpSprayPick,{sprays:Math.min(10,dpSprayPick.sprays+1)}));}},"+")),h("button",{className:"btn btn-ghost",onClick:function(){setDpSprayPick(null);}},"Cancel"),h("button",{className:"btn btn-pink",onClick:function(){logItemDP(Object.assign({},dpSprayPick.item,{sessionSprays:dpSprayPick.sprays}));setDpSprayPick(null);}},"Log now"))),document.body)
+    );
+  }
   return h("div",{className:"fade-up daily-protocol-screen daily-os-screen"+(embedded?" is-embedded":"")},
     !embedded && h("div",{style:{marginBottom:10}},
       renderAppProfileSwitch(props.people||[{id:"person-me",name:"Me"}], props.activePersonId||"person-me", props.setActivePersonId||function(){}, null, props.settings, props.setSettings, props.onManageProfiles||function(){})
@@ -13079,6 +13247,7 @@ function HomeScreen(props){
   var hard75=props.hard75||{},medications=props.medications||[];
   var peptideProfiles=props.peptideProfiles||[],peptideLogs=props.peptideLogs||[];
   var goTo=props.goTo||function(){},moduleVisibility=props.moduleVisibility||FLUX_MODULE_DEFAULTS;
+  var _fhTick=useState(0);useEffect(function(){var id=setInterval(function(){_fhTick[1](function(n){return n+1;});},15000);return function(){clearInterval(id);};},[]);
   var t=todayStr();
   var enabled=function(id){return moduleVisibility[id]!==false;};
   /* Profile-scoped series */
@@ -13361,60 +13530,15 @@ function HomeScreen(props){
         arr.forEach(function(l){
           if(!l)return;
           if(String(l.profileId)!==String(p.id)&&String(l.peptideId)!==String(p.id))return;
-          var ld=String(l.date||l.loggedAt||"").slice(0,10);
+          var ld=fluxHomeLogDay(l);
           if(ld!==String(t).slice(0,10))return;
           out.push(l);
         });
       }catch(e){}
       return out;
     }
-    function slotTimesFor(p){
-      var slots=[], seen={};
-      try{
-        if(Array.isArray(p.scheduleTimes)&&p.scheduleTimes.length){
-          p.scheduleTimes.forEach(function(st){
-            if(!st)return;
-            /* Honor optional from-date on scheduleTimes entries */
-            if(st.from&&String(st.from).slice(0,10)>String(t).slice(0,10))return;
-            var tm=String(st.time||st.targetTime||"").trim();
-            var pHM=parseHM(tm);
-            if(!pHM||seen[pHM.hm])return;
-            seen[pHM.hm]=1;
-            slots.push(pHM.hm);
-          });
-        }
-      }catch(e){}
-      if(!slots.length){
-        var pHM=parseHM(p.targetTime||"09:00");
-        if(pHM)slots.push(pHM.hm);
-      }
-      slots.sort();
-      return slots;
-    }
-    /* Map which slots are completed: exact scheduledTime first; leftover legacy logs fill earliest open slots only */
-    function completedSlots(p){
-      var slots=slotTimesFor(p);
-      var done={};
-      var dayLogs=profileLogsToday(p);
-      var legacy=[];
-      dayLogs.forEach(function(l){
-        var lst=String(l.scheduledTime||"").trim();
-        var pHM=parseHM(lst);
-        if(pHM&&slots.indexOf(pHM.hm)>=0){
-          done[pHM.hm]=true;
-        }else if(!lst||!pHM){
-          legacy.push(l);
-        }
-      });
-      slots.forEach(function(tm){
-        if(done[tm])return;
-        if(legacy.length){
-          legacy.shift();
-          done[tm]=true;
-        }
-      });
-      return done;
-    }
+    function slotTimesFor(p){return fluxHomeSlotTimes(p,t,p.targetTime||"09:00").map(function(s){return s.time;});}
+    function completedSlots(p){var result={};fluxHomeStates(fluxHomeSlotTimes(p,t,p.targetTime||"09:00"),profileLogsToday(p)).forEach(function(s){if(s.done||s.skipped)result[s.time]=true;});return result;}
     var now=new Date();
     var best=null, bestMs=null;
     function consider(name, timeStr, dateStr, dose, item, go, kind){
@@ -13436,13 +13560,16 @@ function HomeScreen(props){
         kind:kind||"peptide"
       };
     }
-    /* A) dueList today */
+    /* A) Current and future scheduled supplement slots. */
     try{
-      (dueList||[]).forEach(function(x){
-        if(!x)return;
-        if(x.date&&String(x.date).slice(0,10)!==String(t).slice(0,10))return;
-        consider(x.name, x.time, t, x.dose, x.item||x, x.go, x.kind);
-      });
+      for(var dayOffset=0;dayOffset<=14;dayOffset++){
+        var dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+dayOffset),ds=todayStr(dd);
+        medications.forEach(function(m){
+          if(!m||String(m.personId||"person-me")!==String(activePersonId)||!suppOn(m,ds))return;
+          var tm=(typeof suppPlannerTime==="function"?suppPlannerTime(m):null)||m.specificTime||({morning:"08:00",midday:"12:00",afternoon:"15:00",evening:"20:00",bedtime:"21:30",anytime:"12:00"}[m.dayPart||m.timeOfDay||"anytime"]||"12:00");
+          fluxHomeSuppStates(m,ds,tm).forEach(function(slot){if(!slot.done&&!slot.skipped)consider(fluxHomeName(m),slot.time,ds,fluxFormatSuppDose(m),m,"meds","supplement");});
+        });
+      }
     }catch(e1){}
     /* B) Peptides: each schedule slot not completed (per-slot, not whole-day pepLogged) */
     try{
@@ -13466,6 +13593,7 @@ function HomeScreen(props){
         var _nextProfile=hpHomeScheduleProfile(p);
         var n=typeof nextDose==="function"?nextDose(_nextProfile,t):null;
         if(!n||!n.date)return;
+        if(n.date===t&&completedSlots(p)[fluxHomeHM(n.time||p.targetTime)])return;
         var dt=atLocal(n.date, n.time||p.targetTime||"09:00");
         if(!dt||dt.getTime()<now.getTime())return;
         if((dt.getTime()-now.getTime())/86400000>14)return;
@@ -13595,29 +13723,15 @@ function HomeScreen(props){
       },
         h("span",{style:{fontSize:8,fontWeight:800,letterSpacing:".08em",color:"#00e5ff",flexShrink:0}}, nextItem?"NEXT":"DONE"),
         nextItem
-          ? h("span",{style:{fontSize:9,fontWeight:700,color:"#f0f8ff",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},
-              (function(){
-                var raw=String(nextItem.name||"");
-                /* PERMANENT: every Home NEXT name is compacted before display; never rely on clipping. */
-                /* PERMANENT: 12-hour only — always fmtTime12, never show 24h HH:MM alone */
-                var timeLab=fmtTime12(nextItem.displayTime||nextItem.time||"");
-                if(timeLab) timeLab=String(timeLab).replace(/\s*(am)\b/ig,"a").replace(/\s*(pm)\b/ig,"p").replace(/\s+/g,"").trim();
-                timeLab=String(timeLab||"").replace(/(\d{1,2}:\d{2})\s*([AaPp])/ ,"$1$2");
-                var dose=nextItem.dose?String(nextItem.dose).replace(/\s+/g," ").trim():"";
-                var countMatch=dose.match(/^(\d+(?:\.\d+)?)\s*(capsules?|caps?|tablets?|tabs?)\b/i);
-                var m=dose.match(/^(\d+(?:\.\d+)?)\s*(Units?|u|mcg|mg|IU)/i);
-                if(countMatch){
-                  var countUnit=/^cap/i.test(countMatch[2])?"Cap":"Tab";
-                  if(Number(countMatch[1])!==1) countUnit+="s";
-                  dose=countMatch[1]+" "+countUnit;
-                }else if(m) dose=m[1]+m[2].replace(/units?/i,"u").replace(/^u$/i,"u");
-                else if(dose.length>6) dose=dose.slice(0,6);
-                var nameBudget=Math.min(10,Math.max(3,22-timeLab.length-dose.length-6));
-                var n=fluxCompactHomeNextName(raw,nameBudget);
-                var parts=[timeLab,n,dose].filter(Boolean);
-                return parts.join(" · ");
-              })()
-            )
+          ? (function(){
+              var timeLab=fmtTime12(nextItem.time||"");
+              var dose=String(nextItem.dose||"").trim();
+              var m=dose.match(/^(\d+(?:\.\d+)?)\s*(Units?|u|mcg|mg|IU)\b/i);
+              if(m)dose=m[1]+" "+m[2].replace(/units?/i,"u");
+              var nm=fluxHomeName(nextItem.item||{name:nextItem.name});
+              var compact=nm.length<=12?nm:fluxCompactHomeNextName(nm,12);if(nm.toLowerCase()==="ashwagandha")compact="Ashwa";
+              return h("span",{className:"fh-next-value",title:timeLab+" · "+nm+" · "+dose},h("span",{className:"fh-next-fixed"},timeLab+" · "),h("span",{className:"fh-next-name"},compact),dose&&h("span",{className:"fh-next-fixed"}," · "+dose));
+            })()
           : h("span",{style:{fontSize:10,fontWeight:700,color:"#00ffb3"}},"No doses due")
       )
     ),
@@ -38800,5 +38914,63 @@ details.flux-completed-vials,
 </style>
 
 
+<style id="flux-home-20198">
+/* Locked original cyan/gold HOME design; scoped to Home, not global theme. */
+.home-screen.home-dash.home-os-shell{font-family:Inter,system-ui,sans-serif!important;color:#edf9ff!important;padding-inline:4px!important}
+.home-os-shell .hd-title{font-family:Inter,system-ui,sans-serif!important;font-size:clamp(19px,5.8vw,23px)!important;letter-spacing:.035em!important;font-weight:800!important;color:#edf9ff!important}
+.home-os-shell .hd-kicker{font-size:9px!important;line-height:1.1!important;letter-spacing:.12em!important;color:#6be7ff!important;opacity:.8!important;margin:0 0 3px!important}
+.home-os-shell .hd-date{color:#9bb1c3!important;font-size:13px!important}
+.home-os-shell .home-person-row{justify-content:space-between!important}
+.home-os-shell .home-next-chip{justify-content:center!important;gap:4px!important;padding-inline:5px!important;height:30px!important;max-height:30px!important;font-family:Inter,system-ui,sans-serif!important}
+.home-os-shell .home-next-chip .fh-next-value{display:flex!important;align-items:center;justify-content:center;gap:3px;min-width:0;white-space:nowrap;font-size:clamp(8px,2.6vw,10.5px)!important}
+.home-os-shell .fh-next-name{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.home-os-shell .fh-next-fixed{flex:0 0 auto}
+.home-os-shell .hd-plan-card{font-family:Inter,system-ui,sans-serif!important;border-color:#37859b!important;background:rgba(9,28,41,.88)!important;padding:12px!important}
+.flux-home-v20198{--fh-panel:#07151f;--fh-stroke:#233c4a;--fh-text:#edf9ff;--fh-muted:#9bb1c3;--fh-cyan:#6be7ff;--fh-gold:#ffc342;--fh-pink:#ff929b;--fh-purple:#d196ff;display:block;color:var(--fh-text);font-family:Inter,system-ui,sans-serif;font-size:12px;min-width:0;width:100%;box-sizing:border-box}
+.flux-home-v20198 *{box-sizing:border-box}
+.flux-home-v20198 button{font:inherit;font-weight:700;cursor:pointer;line-height:1.1}
+.fh-days{display:grid;grid-template-columns:1fr 1fr;padding:2px;background:#091720;border:1px solid #2d5669;border-radius:6px;height:34px;gap:2px}
+.fh-days button{border:1px solid transparent;background:transparent;color:#9bb1c3;border-radius:5px}
+.fh-days button.selected{background:#153343;border-color:#3b7586;color:#87eaff}
+.fh-progress{display:flex;align-items:center;gap:12px;margin:12px 3px;color:#9bb1c3}
+.fh-progress strong{font-size:26px;font-weight:500;display:block;color:#ff929b;line-height:1.15;margin-bottom:4px}
+.fh-ring{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;flex:0 0 60px}
+.fh-ring span{display:grid;place-items:center;width:46px;height:46px;background:#07151f;border-radius:50%;font-size:14px;color:#edf9ff;font-weight:800}
+.fh-schedule-heading{display:flex;justify-content:space-between;align-items:center;gap:3px;margin:10px 0;color:#6be7ff;font:600 clamp(7px,2.25vw,10px)/1.3 ui-monospace,monospace;letter-spacing:clamp(0px,.11vw,.45px);white-space:nowrap}
+.fh-due{color:#ff929b}.fh-total{color:#9bb1c3}
+.fh-schedule{border:1px solid #284957;background:rgba(8,25,37,.65);border-radius:5px;padding:6px 3px 3px;display:flex;flex-direction:column;gap:10px}
+.fh-toolbar{display:grid;grid-template-columns:auto minmax(34px,.75fr) minmax(32px,.7fr) auto minmax(53px,1fr) minmax(53px,1fr);align-items:center;gap:4px;color:#9bb1c3;font-size:10px;padding:0 4px}
+.fh-toolbar button{height:28px;background:#0b1c27;border:1px solid #34586a;border-radius:5px;color:#edf9ff;font-size:10px;padding:2px 3px;white-space:nowrap}
+.fh-toolbar button.selected{background:#112d3d;border-color:#4f8091}.fh-view-label{margin-left:3px}
+.fh-group{border:1px solid #284957;border-radius:4px;background:rgba(13,30,43,.6);padding:8px 4px 3px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fh-group h3{margin:0 5px;color:#6be7ff;font:500 10.5px/1.4 ui-monospace,monospace;letter-spacing:.105em}
+.fh-subhead{margin:0 5px;border-top:1px solid #3d365e;padding-top:3px;color:#d196ff;font-size:9px;font-weight:800;letter-spacing:.05em}
+.fh-dose-card{display:grid;grid-template-columns:46px minmax(0,1fr) 65px;grid-template-rows:minmax(46px,auto);align-items:center;gap:5px 6px;padding:8px 7px;min-height:66px;border:1px solid #233c4a;border-radius:7px;background:rgba(7,21,31,.88);min-width:0}
+.fh-dose-card.overdue{border-color:#613b4b}.fh-dose-card.done{border-color:#316763}.fh-dose-card.skipped{opacity:.75}
+.fh-dose-tile{width:46px;height:46px;border:1px solid #284b5b;border-radius:6px;background:#112634;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column;text-align:center;overflow:hidden}
+.fh-dose-tile strong{font-size:21px;line-height:1;color:#edf9ff;font-variant-numeric:tabular-nums}.fh-dose-tile span{font-size:9px;line-height:1;color:#9bb1c3;max-width:100%;white-space:nowrap}
+.fh-info{display:flex;flex-direction:column;gap:6px;min-width:0;justify-content:center}
+.fh-name-row{display:flex;align-items:center;gap:4px;min-width:0;line-height:1.15}
+.fh-name{font-weight:800;font-size:clamp(10px,3.2vw,13px);white-space:normal;overflow-wrap:anywhere;min-width:0}
+.fh-icons{display:inline-flex;align-items:center;gap:2px;flex-shrink:0}.fh-icon{font-size:10px;color:#ffc963;white-space:nowrap}.fh-icon.moon{color:#a8cfff}.fh-icon.meal{color:#ffc963;font-weight:800}
+.fh-mass{margin-left:auto;white-space:nowrap;text-align:right;font-size:clamp(7.5px,2.55vw,10.8px);font-weight:500;color:#9bb1c3;flex-shrink:0}
+.fh-chips{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+.fh-chip{display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #386578;border-radius:5px;background:#102731;color:#a2c8d9;font-size:clamp(8px,2.4vw,10px);font-weight:700;line-height:1.2;padding:2px 3px;letter-spacing:.01em}
+.fh-chip.route{color:#93ebff;background:#091d28;border-color:#427386}.fh-chip.completed,.fh-state.completed{color:#99ffe2;border-color:#318981;background:#0b302f}.fh-chip.late{color:#ff929b;border-color:#b65976;background:#361c2a}.fh-chip.is-skipped,.fh-state.is-skipped{color:#f3d58c;border-color:#8f702e;background:#30271c}
+.fh-actions{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;justify-content:center}
+.fh-actions button{height:25px;border-radius:5px;white-space:nowrap;font-size:10px;padding:1px 2px;min-width:0}
+.fh-log{background:linear-gradient(#ffd67e,#ffac00);color:#211505;border:0;box-shadow:0 2px 8px #ffb60033}.fh-skip{background:#0b1d27;color:#edf9ff;border:1px solid #3b6879}
+.fh-planned,.fh-state{border:1px solid #386578;padding:5px 2px;border-radius:5px;font-size:9px;text-align:center;white-space:nowrap;color:#9bb1c3}
+.fh-detail{font-size:9px;color:#9bb1c3;overflow-wrap:anywhere}
+.fh-fasting{grid-column:1/-1;display:flex;align-items:center;gap:5px;padding:6px 7px;border:1px solid #94763b;border-radius:6px;background:#2a2417;color:#f4d99f;font-size:clamp(7.5px,2.4vw,10.5px);white-space:nowrap;min-width:0}
+.fh-fast-label{display:inline-flex;align-items:center;gap:4px;color:#ffc342;font-weight:800;min-width:0}.fh-fast-status{margin-left:auto;text-align:right;white-space:nowrap}.fh-fast-completed{white-space:nowrap}
+.fh-empty{padding:12px;color:#9bb1c3}
+@media(max-width:360px){.fh-dose-card{grid-template-columns:40px minmax(0,1fr) 58px;gap:4px;padding:6px 4px}.fh-dose-tile{width:40px;height:40px}.fh-dose-tile strong{font-size:18px}.fh-dose-tile span{font-size:8px}.fh-chip{padding:2px 3px}.fh-name-row{gap:2px}.fh-toolbar{font-size:9px;gap:2px}.fh-toolbar button{font-size:9px}.fh-fast-label{gap:2px}}
+
+.top-bar-word{gap:4px!important;letter-spacing:.25em!important;align-items:center!important;justify-content:center!important}.top-bar-word .sub{font-size:11px!important;letter-spacing:.18em!important;line-height:1!important;align-self:center!important;margin:0!important}.top-bar-word .top-bar-bolt-svg{margin-right:1px!important}.fh-dose-card.done .fh-dose-tile{background:#11353b}.fh-active-plan{border-radius:10px}.home-os-shell .hd-plan-card>div:first-child>div:first-child{font-family:ui-monospace,monospace!important}.fh-toolbar{grid-template-columns:auto minmax(36px,1fr) minmax(36px,1fr) auto minmax(54px,1.45fr) minmax(54px,1.45fr)}.fh-schedule-heading{font-size:clamp(8px,2.5vw,11px)}
+
+.fh-icon svg{display:block}.fh-name-row .fh-name{word-break:normal}.fh-dose-tile span{overflow:visible}.fh-fasting{gap:4px}.fh-fast-status{flex-shrink:0}.fh-fast-completed{font-size:.94em}.fh-fast-label{font-size:.96em}
+
+</style>
 </body>
 </html>
