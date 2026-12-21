@@ -5,7 +5,7 @@
 <meta name="flux-needle-history-rule" content="chronological-decrement">
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
-<meta name="flux-build" content="FINAL-CLEAN-2026-12-19-V20198-STANDALONE"/>
+<meta name="flux-build" content="FINAL-CLEAN-2026-12-20-V201116-STANDALONE"/>
 
 
 <meta content="yes" name="mobile-web-app-capable"/>
@@ -3669,11 +3669,12 @@ button.supply-minus, button.supply-plus,
 </style>
 <script id="flux-app-version">
 
-window.FLUX_APP_VERSION = "2.01.98";
+window.FLUX_APP_VERSION = "2.01.116";
+window.FLUX_CHANGELOG = [{version:"2.01.116",build:"FINAL-CLEAN-2026-12-20-V201116-STANDALONE",at:"2026-12-20",summary:"Owner-approved Home layout, dose navigation, progress ring, display rounding, backup shortcut, schedule and titration indicators. User data imports preserve application layout."}];
 
 
-window.FLUX_APP_BUILD = "FINAL-CLEAN-2026-12-19-V20198-STANDALONE";
-window.FLUX_APP_VERSION_LABEL = "v2.01.98";
+window.FLUX_APP_BUILD = "FINAL-CLEAN-2026-12-20-V201116-STANDALONE";
+window.FLUX_APP_VERSION_LABEL = "v2.01.116";
 
 window.FLUX_REDDIT_SOURCE = {
   "pep-bpc": {
@@ -5194,6 +5195,12 @@ window.FluxRestoreBeforeMount = async function () {
       if ((day % (on + off)) >= on) return false;
     }
 
+    if (['weekly','wfs','custom','threeday'].indexOf(mode)>=0) {
+      var explicit=(p.scheduleDays||[]).map(Number);
+      if(explicit.length)return explicit.indexOf(dow)>=0;
+      if(mode==='wfs')return [0,3,5].indexOf(dow)>=0;
+      if(mode!=='weekly')return false;
+    }
     if (mode === 'daily') return true;
     if (mode === 'mwf') return [1, 3, 5].indexOf(dow) > -1;
     if (mode === 'weekly') {
@@ -6085,16 +6092,36 @@ var FLUX_BACKUP_SKIP_KEYS = {
   "fluxh_component_flags_v1":1,
   "fluxh_render_flags_v1":1
 };
-function fluxBackupIsImportableKey(k){
-  if(!k || typeof k!=="string") return false;
-  if(FLUX_BACKUP_SKIP_KEYS[k]) return false;
-  if(k.indexOf("fluxh_recovery_")==0) return false;
-  /* Refuse any key that looks like UI/framework override */
-  var lk = k.toLowerCase();
-  if(/fluxh_ui_|fluxh_css_|fluxh_layout_|fluxh_theme_|fluxh_component_|fluxh_render_flag/.test(lk)) return false;
-  if(k.indexOf("fluxh_")==0) return true;
-  if(FLUX_HEALTH_LEGACY_KEYS.indexOf(k)>-1) return true;
-  return false;
+// The application owns presentation. Only registered user records and their data migration markers cross the backup boundary.
+var fluxUserKeys=new Set(["fluxh_activeFast", "fluxh_active_research_protocol_v1", "fluxh_fastHistory", "fluxh_fluxh_peptide_active_person_v1", "fluxh_fluxh_peptide_skips_v1", "fluxh_fluxh_peptide_vials_v1", "fluxh_fluxh_seafood_boil_source_sync_v1", "fluxh_fluxh_spend_summary_v1", "fluxh_fluxh_wolverine_protocol_v1", "fluxh_fridgeItems", "fluxh_groceryChecked", "fluxh_groceryExtras", "fluxh_hard75", "fluxh_healthEnergy", "fluxh_healthVitals", "fluxh_healthWorkouts", "fluxh_hiitSettings", "fluxh_individualWorkouts", "fluxh_logs_v1", "fluxh_mealLogs", "fluxh_mealPlan", "fluxh_medications", "fluxh_mots_repair_v88", "fluxh_nasal_settings_v1", "fluxh_pantryStaples", "fluxh_peptide_active_person_v1", "fluxh_peptide_calc_saves_v1", "fluxh_peptide_checkin_on_v1", "fluxh_peptide_dose_ranges_v1", "fluxh_peptide_kisspeptin_seeded_v1", "fluxh_peptide_logs_v3", "fluxh_peptide_nad_seeded_v1", "fluxh_peptide_needle_inventory_v1", "fluxh_peptide_oct10_added_peptides_v1", "fluxh_peptide_oct10_klow_vial_fix_v1", "fluxh_peptide_oct11_ss31_final_vial_v1", "fluxh_peptide_people_v1", "fluxh_peptide_profiles_v3", "fluxh_peptide_protocols_subq_only_v1", "fluxh_peptide_realign_oct10_v1", "fluxh_peptide_recon_standards_v1", "fluxh_peptide_skips_v1", "fluxh_peptide_stacks_merged_v1", "fluxh_peptide_stacks_v1", "fluxh_peptide_vial_defaults_v1", "fluxh_peptide_vials_v1", "fluxh_peptide_wellness_v1", "fluxh_perishables", "fluxh_personalSchedule", "fluxh_recipeImportLearning_v5", "fluxh_recipes", "fluxh_repMovements", "fluxh_repTracker", "fluxh_resetProfile", "fluxh_resetProgram", "fluxh_routineChecks", "fluxh_scheduledFastStart", "fluxh_seafood_boil_source_sync_v1", "fluxh_settings", "fluxh_sleep", "fluxh_spend_summary_v1", "fluxh_stacks_meta_v1", "fluxh_steps", "fluxh_stretchRoutines", "fluxh_supplementLibrary", "fluxh_supplement_peptide_split_v1", "fluxh_takingLog", "fluxh_userProfile", "fluxh_water", "fluxh_weights", "fluxh_wolverine_protocol_v1", "fluxh_workoutRoutines", "fluxh_workout_set_logs", "fluxh_workout_time_logs", "peptide_needle_inventory_v1", "recipeImportLearning_v5", "settings"]);
+var fluxHealthSettings=new Set("fastingGoalHours fastingMode dietProfile waterContainers proteinGoal waterGoal stepsGoal sleepGoal workoutGoal eatingSchedule fastingEnabled".split(" "));
+function fluxBackupIsImportableKey(k){return fluxUserKeys.has(k);}
+function fluxUserDataOnly(source,restore){
+  var out=Object.create(null);
+  Object.keys(source).forEach(function(k){
+    if(!fluxBackupIsImportableKey(k))return;
+    var v=source[k];
+    if(k==="fluxh_settings"||k==="settings"){
+      if(!v||typeof v!=="object"||Array.isArray(v))return;
+      var result={};
+      if(restore)try{
+        var local=JSON.parse(localStorage.getItem(k)||"{}");
+        Object.keys(local).forEach(function(a){if(!fluxHealthSettings.has(a)&&a!=="__proto__")result[a]=local[a];});
+      }catch(ignore){}
+      Object.keys(v).forEach(function(a){if(fluxHealthSettings.has(a))result[a]=v[a];});
+      v=result;
+    }
+    if(Array.isArray(v)&&/peptide_profiles_v3|medications|supplementLibrary|personalSchedule/.test(k)){
+      v=v.map(function(row){
+        if(!row||typeof row!=="object")return row;
+        var copy=Object.assign({},row);
+        ["homeShowFood","activeDisplayLine","activeSprayBlock","homeLayout","theme","css","className","style","renderFlags","uiOverrides"].forEach(function(field){delete copy[field];});
+        return copy;
+      });
+    }
+    out[k]=v;
+  });
+  return out;
 }
 function fluxBackupNormalizeStorageKey(k){
   if(k==="fluxh_fluxh_smartDock_v2") return "fluxh_smartDock_v2";
@@ -6150,6 +6177,7 @@ function applyFluxHealthBackupImport(payload){
     if(payload.app && payload.app!=="FLUX Health") return {ok:false,error:"This is a \""+payload.app+"\" backup, not FLUX Health — pick the right file."};
     var bag = payload.data;
     if(!bag || typeof bag!=="object" || Array.isArray(bag)) return {ok:false,error:"That doesn't look like a FLUX Health backup file."};
+    bag=fluxUserDataOnly(bag,true);
     var srcKeys = Object.keys(bag).filter(fluxBackupIsImportableKey);
     if(!srcKeys.length) return {ok:false,error:"That file doesn't contain any FLUX Health user data."};
 
@@ -6239,37 +6267,33 @@ function applyFluxHealthBackupImport(payload){
       });
     }
 
-    try{
-      var keep = {};
-      pairs.forEach(function(p){ keep[p.key]=1; });
-      keep["fluxh_healthOnboardSeen"]=1;
-      keep["fluxh_profileOnboardSeen"]=1;
-      keep["fluxh_ui_shell_v6"]=1;
-      var toRemove=[];
-      for(var i=0;i<localStorage.length;i++){
-        var ek=localStorage.key(i);
-        if(!ek) continue;
-        if(FLUX_BACKUP_SKIP_KEYS[ek]) continue;
-        if(ek.indexOf("fluxh_recovery_")==0) continue;
-        if((ek.indexOf("fluxh_")==0 || FLUX_HEALTH_LEGACY_KEYS.indexOf(ek)>-1) && !keep[ek]) toRemove.push(ek);
-      }
-      toRemove.forEach(function(ek){ try{ localStorage.removeItem(ek); }catch(eR){} });
-    }catch(eClean){}
+    // Never clear unrelated records, rewrite UI preferences or trigger navigation on import.
+    try{ fluxIdbPutPairs(pairs); }catch(eIdb){}
 
+    /* Verify critical keys actually landed in localStorage (catches quota partial writes). */
+    var critical=["fluxh_peptide_profiles_v3","fluxh_peptide_logs_v3","fluxh_peptide_people_v1","fluxh_peptide_active_person_v1"];
+    var verified=0, missingCrit=[];
+    critical.forEach(function(ck){
+      try{
+        var raw=localStorage.getItem(ck);
+        if(raw!=null && raw!=="" && raw!=="null" && raw!=="[]") verified++;
+        else if(bag[ck]!=null) missingCrit.push(ck);
+      }catch(eV){ missingCrit.push(ck); }
+    });
+    if(missingCrit.length && verified===0){
+      return {ok:false, error:"Import wrote "+written+" keys but critical peptide data did not stick (storage full or blocked). Free space or open via Home Screen/https and try again. Missing: "+missingCrit.join(", ")};
+    }
+
+    /* Real user-data restore: mark onboarding complete so splash import lands on Home, not empty first-run flow. */
     try{
       if(!localStorage.getItem("fluxh_healthOnboardSeen")) localStorage.setItem("fluxh_healthOnboardSeen", JSON.stringify(true));
       if(!localStorage.getItem("fluxh_profileOnboardSeen")) localStorage.setItem("fluxh_profileOnboardSeen", JSON.stringify(true));
-    }catch(eSeen){}
-    try{
-      localStorage.setItem("fluxh_ui_shell_v6", JSON.stringify({
-        updatedAt: new Date().toISOString(),
-        shells: ["peptides","hard75","progress","log","routine","meds","flux30","planner","pantry","fasting","home"],
-        notes: "User-data import; app default protocols remain in the build and are not overwritten"
-      }));
-    }catch(eMig){}
+      if(!localStorage.getItem("fluxh_sectionIntroSeen_peptides_v3")) localStorage.setItem("fluxh_sectionIntroSeen_peptides_v3", JSON.stringify(true));
+      if(!localStorage.getItem("fluxh_sectionIntroSeen_progress")) localStorage.setItem("fluxh_sectionIntroSeen_progress", JSON.stringify(true));
+    }catch(eOnb){}
+    try{ sessionStorage.setItem("fluxh_last_import_ok", String(written)); }catch(eSS){}
 
-    try{ fluxIdbPutPairs(pairs); }catch(eIdb){}
-    return {ok:true, count:written, skipped:skipped, error: lastErr||null};
+    return {ok:true, count:written, skipped:skipped, verified:verified, error: lastErr||null};
   }).catch(function(err){
     return {ok:false, error: "Couldn't read that file — make sure it's a FLUX Health backup JSON." + (err&&err.message?(" ("+err.message+")"):"")};
   });
@@ -6295,7 +6319,7 @@ function collectHealthBackupData(options){
     "peptide_needle_inventory_v1","fluxh_active_research_protocol_v1",
     "fluxh_sleep","fluxh_steps","fluxh_supplementLibrary","fluxh_mealLogs",
     "fluxh_healthVitals","fluxh_healthEnergy","fluxh_healthWorkouts",
-    "fluxh_smartDock_v2","fluxh_app_build_meta_v1","settings"
+    "fluxh_settings"
   ];
 
   var data={},keys=[];
@@ -6393,9 +6417,10 @@ function collectHealthBackupData(options){
       }
     });
   }
+  var clean=fluxUserDataOnly(data,false);
   return {
-    data:data,
-    keys:keys.sort(),
+    data:clean,
+    keys:Object.keys(clean).sort(),
     peptideProfileIds:filterPeople?selectedPeople.slice():null,
     peptideScope:filterPeople?"selected":"all"
   };
@@ -6437,7 +6462,7 @@ function exportHealthBackupFile(options){
     backupContract:"user-data-only",
     appBuild:(typeof FLUX_APP_BUILD!=="undefined"?FLUX_APP_BUILD:"FINAL-CLEAN-2026-12-09-V20113"),
     included:[
-      "FLUX Health persisted state",
+      "FLUX Health user data",
       scopeNote,
       "peptide index and logs (scoped)",
       "shared needles/recon when applicable",
@@ -6449,8 +6474,8 @@ function exportHealthBackupFile(options){
       "pantry and cookbook",
       "planner and fasting",
       "sleep, water, weight and activity",
-      "app preferences",
-      "module visibility and Home layout",
+      "health goals and schedules",
+      
       "recovery state"
     ]
   };
@@ -10007,8 +10032,8 @@ function SplashImportSheet(props){
         var payload = parseFluxHealthBackupText(ev.target.result);
         Promise.resolve(applyFluxHealthBackupImport(payload)).then(function(result){
           if(!result || !result.ok){ setMsg((result&&result.error)||"Import failed."); return; }
-          setMsg("done");
-          setTimeout(function(){ window.location.reload(); }, 900);
+          setMsg("done:"+(result.count||0));
+          setTimeout(function(){ window.location.reload(); }, 1100);
         }).catch(function(err){ setMsg("Couldn't read that file — make sure it's a FLUX Health backup JSON."+(err&&err.message?(" ("+err.message+")"):"")); });
       }catch(err){ setMsg("Couldn't read that file — make sure it's a FLUX Health backup JSON."+(err&&err.message?(" ("+err.message+")"):"")); }
     };
@@ -10025,12 +10050,12 @@ function SplashImportSheet(props){
         "Choose your FLUX Health backup file (.json). Your data is restored and the app reloads automatically."
       ),
       h("input", { type:"file", accept:"application/json,.json", ref:inputRef, onChange:handleFile, style:{ display:"none" } }),
-      msg!=="done" && h("button", { type:"button", className:"btn btn-green btn-full", onClick:function(){ if (inputRef.current) inputRef.current.click(); } }, "Choose Backup File"),
-      msg==="done" && h("div", { style:{ marginTop:6 } },
-        h("div", { style:{ fontFamily:"'Space Grotesk',sans-serif", fontSize:11, color:"#00ffb3", marginBottom:10 } }, "Restored — reloading automatically. If nothing happens in a few seconds, tap below."),
+      (typeof msg!=="string" || msg.indexOf("done")!==0) && h("button", { type:"button", className:"btn btn-green btn-full", onClick:function(){ if (inputRef.current) inputRef.current.click(); } }, "Choose Backup File"),
+      (typeof msg==="string" && msg.indexOf("done")===0) && h("div", { style:{ marginTop:6 } },
+        h("div", { style:{ fontFamily:"'Space Grotesk',sans-serif", fontSize:11, color:"#00ffb3", marginBottom:10 } }, "Restored "+(msg.split(":")[1]||"")+" keys — reloading automatically. If nothing happens in a few seconds, tap below."),
         h("button", { type:"button", className:"btn btn-ghost btn-full", onClick:function(){ window.location.reload(); } }, "Reload Now")
       ),
-      (msg && msg!=="done") && h("div", { style:{ fontFamily:"'Space Grotesk',sans-serif", fontSize:11, color:"#f5ff00", marginTop:10 } }, msg)
+      (msg && String(msg).indexOf("done")!==0) && h("div", { style:{ fontFamily:"'Space Grotesk',sans-serif", fontSize:11, color:"#f5ff00", marginTop:10 } }, msg)
     )
   );
 }
@@ -10599,7 +10624,7 @@ function FluxHealthApp(){
   var healthBag={personId:peptideActivePersonId,settings:settings,goalWeight:(userProfile&&userProfile.goalWeight)||(resetProfile&&resetProfile.goalWeight)||null,routineChecks:routineChecks,repTracker:repTracker,
     weights:weights,setWeights:setWeights,water:water,setWater:setWater,steps:steps,setSteps:setSteps,sleepLogs:sleepLogs,setSleepLogs:setSleepLogs,
     healthEnergy:healthEnergy,setHealthEnergy:setHealthEnergy,healthWorkouts:healthWorkouts,setHealthWorkouts:setHealthWorkouts,healthVitals:healthVitals,setHealthVitals:setHealthVitals,mealLogs:mealLogs,setMealLogs:setMealLogs};
-  return h("div", { className:"app" },
+  return h("div", { className:"app"+(!selRecipe&&(screen==="home"||screen==="routine")?" flux-home-active":"") },
     (showSplash && firstRunImport) && h("button", {
       type:"button",
       className:"splash-import-btn",
@@ -10665,7 +10690,7 @@ function FluxHealthApp(){
           ),
           h("path", { d:"M 44 0 L 43.82 2.29 L 43.29 4.52 L 42.42 6.64 L 41.26 8.58 L 39.83 10.31 L 38.2 11.8 L 36.4 13.05 L 34.49 14.03 L 32.5 14.76 L 30.48 15.24 L 28.46 15.5 L 26.46 15.55 L 24.49 15.41 L 22.59 15.11 L 20.74 14.67 L 18.97 14.1 L 17.26 13.42 L 15.63 12.65 L 14.07 11.8 L 12.57 10.89 L 11.14 9.92 L 9.76 8.91 L 8.43 7.87 L 7.14 6.79 L 5.89 5.69 L 4.68 4.57 L 3.48 3.44 L 2.31 2.3 L 1.15 1.15 L 0 0 L -1.15 -1.15 L -2.31 -2.3 L -3.48 -3.44 L -4.68 -4.57 L -5.89 -5.69 L -7.14 -6.79 L -8.43 -7.87 L -9.76 -8.91 L -11.14 -9.92 L -12.57 -10.89 L -14.07 -11.8 L -15.63 -12.65 L -17.26 -13.42 L -18.97 -14.1 L -20.74 -14.67 L -22.59 -15.11 L -24.49 -15.41 L -26.46 -15.55 L -28.46 -15.5 L -30.48 -15.24 L -32.5 -14.76 L -34.49 -14.03 L -36.4 -13.05 L -38.2 -11.8 L -39.83 -10.31 L -41.26 -8.58 L -42.42 -6.64 L -43.29 -4.52 L -43.82 -2.29 L -44 0 L -43.82 2.29 L -43.29 4.52 L -42.42 6.64 L -41.26 8.58 L -39.83 10.31 L -38.2 11.8 L -36.4 13.05 L -34.49 14.03 L -32.5 14.76 L -30.48 15.24 L -28.46 15.5 L -26.46 15.55 L -24.49 15.41 L -22.59 15.11 L -20.74 14.67 L -18.97 14.1 L -17.26 13.42 L -15.63 12.65 L -14.07 11.8 L -12.57 10.89 L -11.14 9.92 L -9.76 8.91 L -8.43 7.87 L -7.14 6.79 L -5.89 5.69 L -4.68 4.57 L -3.48 3.44 L -2.31 2.3 L -1.15 1.15 L 0 0 L 1.15 -1.15 L 2.31 -2.3 L 3.48 -3.44 L 4.68 -4.57 L 5.89 -5.69 L 7.14 -6.79 L 8.43 -7.87 L 9.76 -8.91 L 11.14 -9.92 L 12.57 -10.89 L 14.07 -11.8 L 15.63 -12.65 L 17.26 -13.42 L 18.97 -14.1 L 20.74 -14.67 L 22.59 -15.11 L 24.49 -15.41 L 26.46 -15.55 L 28.46 -15.5 L 30.48 -15.24 L 32.5 -14.76 L 34.49 -14.03 L 36.4 -13.05 L 38.2 -11.8 L 39.83 -10.31 L 41.26 -8.58 L 42.42 -6.64 L 43.29 -4.52 L 43.82 -2.29 L 44 0 Z", fill:"none", stroke:"url(#fluxhGradTopBar)", strokeWidth:9, strokeLinecap:"round" })
         ),
-        "FLUX", h("span", { className:"sub" }, "Health")
+        screen==="home"?h("span",{role:"button",tabIndex:0,"aria-label":"FLUX, save backup",onClick:function(){exportHealthBackupFile({});},onKeyDown:function(e){if(!e.repeat&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.currentTarget.click();}}},"FLUX"):"FLUX", h("span", { className:"sub" }, "Health")
       ),
     ),
 
@@ -11314,6 +11339,96 @@ var HOME_TOP_DEFAULT_ORDER = HOME_TOP_SECTIONS.map(function(s){ return s.id; });
    implementation prevents the main-menu route from drifting out of sync with Home.
 */
 /* HOME-LOCK-2026-12-19: presentation and profile/date/slot-derived state. */
+/* Shared tracking dose resolver: one source for Home, NEXT, Active and logging. */
+function fluxStageDoseAmount(st,unit){
+    if(!st)return "";
+    unit=String(unit||"mg").toLowerCase();
+    if(st.dose!==undefined&&st.dose!==null&&fluxText(st.dose)!=="")return fluxText(st.dose);
+    if((unit==="mcg"||unit==="µg")&&st.mcg!==undefined)return fluxText(st.mcg);
+    if(unit==="mg"&&st.mg!==undefined)return fluxText(st.mg);
+    if((unit.indexOf("unit")===0||unit==="iu")&&st.units!==undefined)return fluxText(st.units);
+    if((unit==="ml"||unit==="mL")&&(st.mL!==undefined||st.ml!==undefined))return fluxText(st.mL!==undefined?st.mL:st.ml);
+    if(st.mcg!==undefined)return fluxText(st.mcg);
+    if(st.mg!==undefined)return fluxText(st.mg);
+    if(st.units!==undefined)return fluxText(st.units);
+    return "";
+  }
+function fluxDoseStage(p,date){
+    var stages=(p.scheduleStages&&p.scheduleStages.length)?p.scheduleStages:(p.stages||[]);
+    if(!stages.length){
+      var db=window.FLUX_PDP_PROTOCOLS||{},q=fluxText(p.pdpName||p.name).toLowerCase();
+      var key=Object.keys(db).find(function(k){var z=k.toLowerCase();return q&&(z===q||z.indexOf(q)>-1||q.indexOf(z)>-1);});
+      if(key&&Array.isArray(db[key].stages))stages=db[key].stages;
+    }
+    if(!stages.length)return null;
+    if(!p.startDate)return stages[0];
+    var a=new Date(p.startDate+"T00:00:00"),b=new Date(date+"T00:00:00"),week=Math.max(1,Math.floor((b-a)/86400000/7)+1),cursor=1;
+    for(var i=0;i<stages.length;i++){
+      var st=stages[i]||{},sw=Number(st.startWeek),ew=Number(st.endWeek);
+      if(!(sw>0)){
+        var dur=fluxText(st.duration,""),m=dur.match(/Weeks?\s+(\d+)\s*[–\-]\s*(\d+)/i),single=dur.match(/Weeks?\s+(\d+)/i),plus=dur.match(/Weeks?\s+(\d+)\s*\+/i),range=m;
+        if(range){sw=Number(range[1]);ew=Number(range[2]);}
+        else if(plus){sw=Number(plus[1]);ew=Infinity;}
+        else if(single){sw=cursor;ew=cursor+Math.max(1,Number(single[1]))-1;}
+        else {sw=cursor;ew=Infinity;}
+      }
+      if(!(ew>=sw)||!isFinite(ew)&&fluxText(st.duration).toLowerCase().indexOf("+")<0){ew=Infinity;}
+      if(week>=sw&&week<=ew)return st;
+      if(isFinite(ew))cursor=ew+1;
+    }
+    return stages[stages.length-1];
+  }
+function doseAmountFor(p,date){
+    /* DOSE-EDIT-01 / 2.01.93 — Deterministic dose resolution (no personal hardcodes).
+       Precedence (first match wins):
+         1. Most recent doseAdjust entry with from <= date and positive amount
+            (effective-dated permanent or temporary adjustments the user saved)
+         2. If followTitration is explicitly true: current scheduleStages / stages dose
+         3. Profile doseAmount (standing permanent configured dose)
+         4. Empty / "Dose not set"
+       Historical administered amounts live only in peptide logs and are never overwritten
+       by this function. Date-specific planned amounts are expressed as doseAdjust entries.
+       One-time administration overrides are stored on the individual log record, not here.
+    */
+    date=String(date||todayStr()).slice(0,10);
+    var unit=(p.unit&&String(p.unit).trim())||"units";
+    try{
+      if(String(unit).toLowerCase()==="mg" && Number(p.doseAmount)>0 && Number(p.doseAmount)<=200 && Number(p.vialMg)>0){
+        unit="units";
+      }
+    }catch(_u){}
+    /* 1. Effective-dated doseAdjust (user-authored, highest authority for planned amount) */
+    var adj=(p.doseAdjust||[]).slice().filter(function(x){return x&&x.from;}).sort(function(a,b){return String(a.from).localeCompare(String(b.from));});
+    var hit=null;
+    adj.forEach(function(x){if(String(x.from).slice(0,10)<=date)hit=x;});
+    if(hit&&hit.amount!==undefined&&hit.amount!==null&&fluxText(hit.amount)!==""){
+      return {amount:fluxText(hit.amount),unit:hit.unit||unit,source:"adjust",from:String(hit.from).slice(0,10)};
+    }
+    /* 2. Explicitly enabled titration stages */
+    if(p.followTitration===true){
+      var st=null;try{st=fluxDoseStage(p,date);}catch(e){st=null;}
+      var stageAmt=fluxStageDoseAmount(st,unit);
+      if(stageAmt){
+        var stageUnit=unit;
+        if(st&&st.unit)stageUnit=st.unit;
+        return {amount:stageAmt,unit:stageUnit,source:"stage"};
+      }
+    }
+    /* 3. Standing permanent profile doseAmount */
+    if(p.doseAmount!==undefined&&p.doseAmount!==null&&fluxText(p.doseAmount)!==""){
+      return {amount:fluxText(p.doseAmount),unit:unit,source:"tracked"};
+    }
+    return {amount:"",unit:unit,source:"none"};
+  }
+
+function fluxPlannedIncrease(p,day){
+  if(!p||!day||!Array.isArray(p.doseAdjust)||!p.doseAdjust.length)return false;
+  var ds=String(day).slice(0,10),before=new Date(ds+"T12:00:00Z");
+  if(!isFinite(before.getTime()))return false;
+  before.setUTCDate(before.getUTCDate()-1);
+  var cur=doseAmountFor(p,ds),prev=doseAmountFor(p,before.toISOString().slice(0,10));
+  return cur.source==="adjust"&&cur.from===ds&&String(cur.unit).toLowerCase()===String(prev.unit).toLowerCase()&&Number(prev.amount)>0&&Number(cur.amount)>Number(prev.amount);
+}
 function fluxHomeHM(value){
   var m=String(value||"").trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
   if(!m)return "";var hr=+m[1],mn=+m[2],ap=(m[3]||"").toUpperCase();
@@ -11348,9 +11463,9 @@ function fluxHomeSuppStates(m,day,fallback){
   return states;
 }
 function fluxHomeName(p){
-  var name=String(p.displayName||p.nickname||p.shortName||p.name||"Item");
+  var name=String(p.displayName||p.nickname||p.shortName||p.name||"Item").trim();
   if(/^CJC\/IPA\b/i.test(name))return "CJC/IPA";
-  return name;
+  return name.replace(/\s*\(\s*[\d,.]+\s*(?:mg|mcg|µg|ug|g|iu)\s*\)\s*$/i,"").trim();
 }
 function fluxHomeStats(rows){
   var total=0,logged=0,skipped=0;
@@ -11359,7 +11474,13 @@ function fluxHomeStats(rows){
 }
 function fluxHomeDoseParts(row){
   var p=row.item||{}, raw=String(row.dose||"").replace(/\s*·\s*\[Fasted\]/gi,"");
-  if(row.kind==="supplement")raw=fluxFormatSuppDose(p)||String(p.dose||"");
+  if(row.kind==="supplement"){
+    var completed=(row.slotStates||[]).filter(function(st){return st.done&&st.event&&st.event.dose;});
+    var historical=row.done&&completed.length?completed[completed.length-1].event:null;
+    if(historical)p=Object.assign({},p,{dose:historical.dose,gramsPerScoop:historical.gramsPerScoop==null?p.gramsPerScoop:historical.gramsPerScoop});
+    raw=fluxFormatSuppDose(p)||String(p.dose||"");
+  }
+  raw=raw.replace(/\d+\.\d{3,}(?=\s*(?:mg|mcg|µg|μg)\b)/gi,function(v){var n=Number(v);return n>0&&n<0.005?"<0.01":String(Math.round((n+Number.EPSILON)*100)/100);});
   var mass=(raw.match(/\(([^()]*)\)/)||[])[1]||"";
   var front=raw.replace(/\s*\([^)]*\)/g,"").trim();
   var m=front.match(/^(\d+(?:\.\d+)?)\s+([^\s·]+)/);
@@ -11373,13 +11494,13 @@ function fluxHomeDoseParts(row){
 }
 function fluxHomeLocalAt(day,time){var a=String(day).split("-").map(Number),b=fluxHomeHM(time).split(":").map(Number);return a.length===3&&b.length===2?new Date(a[0],a[1]-1,a[2],b[0],b[1]):null;}
 function fluxHomeFasting(row,day,now){
-  if(!row.fasted)return null;
   var p=row.item||{},states=row.slotStates||[],latest=null,cut=null,next=null;
+  if(!(row.fasted||p.fasted||p.requiresFasted||states.some(function(s){return s.fasted;})))return null;
   function interval(s,k){var n=s[k]!=null?s[k]:p[k];return n!==""&&n!=null&&isFinite(Number(n))&&Number(n)>=0?Number(n):null;}
   function fmt(d){var same=todayStr(d)===day;return (same?"":d.toLocaleDateString([],{weekday:"short"})+" ")+fmtTime12(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"));}
   states.forEach(function(s){
-    if(!(s.fasted||p.fasted||p.requiresFasted))return;
-    if(s.done&&s.event&&!fluxHomeIsSkip(s.event)){var d=new Date(s.event.loggedAt||s.event.date||"");if(!isNaN(d.getTime())&&interval(s,"fastingAfterMinutes")!==null&&(!latest||d>latest)){latest=d;cut=interval(s,"fastingAfterMinutes");}}
+    if(!(s.fasted||p.fasted||p.requiresFasted||(row.fasted&&!states.some(function(x){return x.fasted;}))))return;
+    if(s.done&&s.event&&!fluxHomeIsSkip(s.event)){var actual=s.event.loggedAt||s.event.at||s.event.date||"";var d=/T\d{2}:\d{2}/.test(actual)?new Date(actual):new Date(NaN);if(!isNaN(d.getTime())&&interval(s,"fastingAfterMinutes")!==null&&(!latest||d>latest)){latest=d;cut=interval(s,"fastingAfterMinutes");}}
     if(!s.done&&!s.skipped&&!next)next=s;
   });
   var left="",right="Interval not set";
@@ -11496,7 +11617,8 @@ function DailyProtocolScreen(props){
     if(mode==="daily")return true;
     if(mode==="mwf")return [1,3,5].indexOf(dow)>-1;
     if(mode==="weekly"){
-      return dow===st.getDay();
+      var weekly=(p.daysOfWeek&&p.daysOfWeek.length?p.daysOfWeek:p.scheduleDays||[]).map(Number);
+      return weekly.length?weekly.indexOf(dow)>=0:dow===st.getDay();
     }
     if(mode==="weekdays"){
       var days=(p.scheduleDays||[]).map(Number);
@@ -11505,6 +11627,16 @@ function DailyProtocolScreen(props){
     }
     if(mode==="as_needed"||mode==="as-needed"||mode==="prn"||mode==="flexible"){
       return false;
+    }
+    if(mode==="wfs"||mode==="custom"||mode==="threeday"){
+      var dW=(p.scheduleDays||[]).map(Number);
+      if(dW.length)return dW.indexOf(dow)>-1;
+      if(mode==="wfs")return [0,3,5].indexOf(dow)>-1;
+      if(mode==="threeday")return [1,3,5].indexOf(dow)>-1;
+      return false;
+    }
+    if((p.scheduleDays||[]).length){
+      return p.scheduleDays.map(Number).indexOf(dow)>-1;
     }
     var interval=Math.max(1,Number(p.freqDays)||1);
     return dpDays(st,dd)%interval===0;
@@ -11609,6 +11741,11 @@ function DailyProtocolScreen(props){
     var dayNames=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
     if(mode==="daily")return "Daily";
     if(mode==="mwf")return "Mon / Wed / Fri";
+    if(mode==="wfs"){
+      var wd=(p.scheduleDays||[]).map(Number);
+      if(wd.length)return wd.map(function(d){return dayNames[d];}).join(" / ");
+      return "Wed / Fri / Sun";
+    }
     if(mode==="weekly")return "Weekly";
     if(mode==="weekdays"){
       var days=(p.scheduleDays||[]).map(Number).filter(function(d){return d>=0&&d<=6;});
@@ -11902,7 +12039,7 @@ function DailyProtocolScreen(props){
       try{lsSet("fluxh_peptide_skips_v1",next);}catch(e){}
       dpSkips=next;
       try{
-        var _apS=typeof fluxActivePersonId==="function"?fluxActivePersonId():"person-me";
+        var _apS=String(activePersonIdDP);
         var _skipEntry={id:"skip-"+String(x.id||"")+"-"+String(todayDP)+"-"+Date.now(),profileId:(x.item&&x.item.id)||x.id,peptideId:(x.item&&x.item.id)||x.id,name:(x.item&&x.item.name)||x.name||"",date:new Date().toISOString(),amount:0,unit:"units",skipped:true,scheduled:true,scheduledTime:slotTime||null,source:"Daily Protocol",personId:_apS,site:"Skipped",note:"Skipped dose"};
         if(typeof setPeptideLogs==="function") setPeptideLogs(function(prev){return (prev||[]).concat([_skipEntry]);});
         else if(typeof setLogs==="function") setLogs(function(prev){ return (Array.isArray(prev)?prev:[]).concat([_skipEntry]); });
@@ -12237,6 +12374,7 @@ function DailyProtocolScreen(props){
         amount=p.doseAmount!==undefined&&p.doseAmount!==null&&p.doseAmount!==""?p.doseAmount:(st&&st.dose!=null?st.dose:(st&&st.mcg!=null?st.mcg:(st&&st.mg!=null?st.mg:"")));
         unit=p.unit||(st&&st.unit)||"units";
       }
+      if(amount===""||amount==null||!isFinite(Number(amount))||Number(amount)<=0){window.alert("No dose amount is configured. Edit the record before logging.");return;}
       var actualNow=new Date();
       var pressIso=actualNow.toISOString();
       /* Log time = exact moment of press (12h local). scheduledTime = next open slot for chip progress only. */
@@ -12265,7 +12403,7 @@ function DailyProtocolScreen(props){
       var _hh=actualNow.getHours(), _mm=actualNow.getMinutes();
       var _ap=_hh>=12?"PM":"AM"; var _h12=_hh%12; if(_h12===0)_h12=12;
       var pressTimeLabel=_h12+":"+(_mm<10?"0":"")+_mm+" "+_ap;
-      var _apLog=typeof fluxActivePersonId==="function"?fluxActivePersonId():(p.personId||"person-me"); var entry={id:uid(),profileId:p.id,peptideId:p.id,name:p.name,date:pressIso,loggedAt:pressIso,time:pressTimeLabel||pressIso,timeDisplay:pressTimeLabel||pressIso,scheduledTime:scheduledTime,amount:amount,unit:unit,site:"Not specified",source:"Daily Protocol",scheduled:true,route:p.route||"",personId:_apLog,localDate:todayStr(actualNow)};
+      var _apLog=String(activePersonIdDP); var entry={id:uid(),profileId:p.id,peptideId:p.id,name:p.name,date:pressIso,loggedAt:pressIso,time:pressTimeLabel||pressIso,timeDisplay:pressTimeLabel||pressIso,scheduledTime:scheduledTime,amount:amount,unit:unit,site:"Not specified",source:"Daily Protocol",scheduled:true,route:p.route||"",personId:_apLog,localDate:todayStr(actualNow)};
       try{
         if(typeof fluxIsNasalProfile==="function"&&fluxIsNasalProfile(p)){
           var spraysN=null;
@@ -12383,7 +12521,7 @@ function DailyProtocolScreen(props){
   var nextLabelDP=nextAllDP?(nextAllDP.date===todayDP?"Today · "+fmtTime12(nextAllDP.time):fmtDate(nextAllDP.date)+" · "+fmtTime12(nextAllDP.time)):"Nothing scheduled";
   var pepCount=todayItems.filter(function(x){return x.kind==="peptide";}).length;
   var suppCount=todayItems.filter(function(x){return x.kind==="supplement";}).length;
-  /* HOME-LOCK v2.01.98: the same schedule rows drive split and unified views. */
+  /* HOME-LOCK v2.01.101: the same schedule rows drive split and unified views. */
   if(embedded){
     var viewingTomorrow=homeDay==="tomorrow", selectedDay=viewingTomorrow?tomorrowDP:todayDP;
     function enriched(r,ds){
@@ -12391,7 +12529,7 @@ function DailyProtocolScreen(props){
       if(r.kind==="supplement")states=fluxHomeSuppStates(p,ds,r.time);
       else if(r.asNeeded||r.nasalFlexible)return Object.assign({},r,{name:fluxHomeName(p),slotStates:[]});
       else{
-        var times=fluxHomeSlotTimes(p,ds,p.targetTime||r.time);if(!times.length&&r.time)times=[{time:fluxHomeHM(r.time),fasted:r.fasted}].filter(function(s){return s.time;});
+        var times=fluxHomeSlotTimes(p,ds,p.targetTime||r.time);
         var logs=peptideLogs.filter(function(l){return l&&(String(l.profileId)===String(p.id)||String(l.peptideId)===String(p.id))&&String(l.personId||"person-me")===String(activePersonIdDP)&&fluxHomeLogDay(l)===ds;});
         states=fluxHomeStates(times,logs);
         if(!logs.length&&dpIsSkipped(p.id,ds))states=states.map(function(s){return Object.assign({},s,{skipped:true});});
@@ -12407,7 +12545,10 @@ function DailyProtocolScreen(props){
     var rows=(viewingTomorrow?tomorrowItems:todayItems).map(function(r){return enriched(r,selectedDay);}).filter(function(r){return r.asNeeded||r.nasalFlexible||(r.slotStates&&r.slotStates.length);});
     rows.sort(function(a,b){if(!!(a.done||a.skipped)!==!!(b.done||b.skipped))return (a.done||a.skipped)?1:-1;return dpSortMode==="alpha"?a.name.localeCompare(b.name):String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name);});
     var stats=fluxHomeStats(rows), ratio=stats.total?stats.logged/stats.total:0;if(focusMode&&!viewingTomorrow){var first=rows.find(function(r){return !r.done&&!r.skipped;});if(first)rows=rows.filter(function(r){return r===first||r.done||r.skipped;});}
-    function timeMark(kind){return h("span",{className:"fh-icon "+kind,"aria-label":kind==="meal"?"With Food":kind==="sun"?"Daytime":"Evening"},kind==="meal"?h("svg",{width:12,height:13,viewBox:"0 0 16 18",fill:"none",stroke:"currentColor",strokeWidth:1.35,strokeLinecap:"round","aria-hidden":true},h("path",{d:"M2 1V7Q2 9 5 9V17 M5 1V7 M8 1V7Q8 9 5 9 M14 1Q10 4 10 10H14V17 M14 1V10"})):kind==="sun"?"☀":"☾");}
+    function timeMark(kind){
+      var shape=kind==="meal"?h("path",{d:"M2 1V7Q2 9 5 9V17 M5 1V7 M8 1V7Q8 9 5 9 M14 1Q10 4 10 10H14V17 M14 1V10"}):kind==="sun"?[h("circle",{key:"c",cx:8,cy:9,r:2.6}),h("path",{key:"r",d:"M8 2V4 M8 14V16 M1 9H3 M13 9H15 M3 4L4.5 5.5 M11.5 12.5L13 14 M3 14L4.5 12.5 M11.5 5.5L13 4"})]:h("path",{d:"M11.5 2.5A6.5 6.5 0 1 0 14 12.3 5.8 5.8 0 0 1 11.5 2.5Z",fill:"currentColor",stroke:"none"});
+      return h("span",{className:"fh-icon "+kind,"aria-label":kind==="meal"?"With Food":kind==="sun"?"Daytime":"Evening"},h("svg",{width:kind==="meal"?12:13,height:14,viewBox:"0 0 16 18",fill:"none",stroke:"currentColor",strokeWidth:1.35,strokeLinecap:"round","aria-hidden":true},shape));
+    }
     function action(r,skip){
       if(viewingTomorrow)return;
       if(r.nasalFlexible||r.asNeeded){if(!skip){var defS=2;try{var per=fluxNasalPerUseMcg(r.item),mps=fluxMcgPerSpray(r.item);if(per>0&&mps>0)defS=Math.max(1,Math.round(per/mps));}catch(e){}setDpSprayPick({item:r,sprays:defS});}return;}
@@ -12420,18 +12561,33 @@ function DailyProtocolScreen(props){
       }
     }
     function renderCard(r){
+      function visit(){
+        if(r.kind==="peptide"){
+          lsSet("peptideActiveFocus",r.item.id);
+          lsSet("peptideInitialView","active");
+          goTo("peptides");
+        }else if(r.kind==="supplement"){
+          fluxSupplementTarget=r.item.id;
+          goTo("meds");
+        }
+      }
       var p=r.item||{},parts=fluxHomeDoseParts(r), states=r.slotStates||[];
+      var rising=r.kind==="peptide"&&!r.done&&!r.skipped&&fluxPlannedIncrease(p,selectedDay);
+      if(r.kind==="peptide"&&!r.done&&!r.skipped&&parts.quantity==="—"&&!r.nasalFlexible&&!r.asNeeded){
+        var planned=doseAmountFor(p,selectedDay);
+        if(Number(planned.amount)>0)parts=fluxHomeDoseParts({kind:r.kind,item:p,dose:pepDoseLabel(planned.amount,planned.unit,p)});
+      }
       var now=nowDP, overdue=!viewingTomorrow&&states.some(function(s){var at=fluxHomeLocalAt(selectedDay,s.time);return !s.done&&!s.skipped&&at&&at<now;});
       var kinds=[];states.forEach(function(s){var tag=Number(s.time.slice(0,2))<17?"sun":"moon";if(kinds.indexOf(tag)<0)kinds.push(tag);});
-      if(r.kind==="supplement"&&String(p.mealContext||"")==="with_food"&&p.homeShowFood!==false)kinds.push("meal");
+      if(String(p.mealContext||"")==="with_food")kinds.push("meal");
       var remaining=states.filter(function(s){return !s.done&&!s.skipped;});
       var nextIndex=remaining.length?states.indexOf(remaining[0])+1:0;
       var fasting=fluxHomeFasting(r,selectedDay,now);
       var state=r.done?" done":r.skipped?" skipped":overdue?" overdue":"";
-      return h("article",{key:r.kind+"-"+r.id,className:"fh-dose-card"+state},
-        h("div",{className:"fh-dose-tile"},h("strong",null,parts.quantity),h("span",null,parts.unit)),
+      return h("article",{key:r.kind+"-"+r.id,className:"fh-dose-card"+state+(fasting?" has-fasting":""),"data-item-kind":r.kind,onClick:function(e){if(!e.target.closest("button,a,input,select,textarea"))visit();}},
+        h("div",{className:"fh-dose-tile"+(rising?" fh-up":""),"aria-label":rising?"Planned increase to "+parts.quantity+" "+parts.unit:undefined},h("strong",null,parts.quantity),h("span",null,parts.unit)),
         h("div",{className:"fh-info"},
-          h("div",{className:"fh-name-row"},h("span",{className:"fh-name",title:r.name},r.name),h("span",{className:"fh-icons"},kinds.map(function(k){return h(React.Fragment,{key:k},timeMark(k));})),parts.mass&&h("span",{className:"fh-mass"},parts.mass)),
+          h("div",{className:"fh-name-row"},h("span",{className:"fh-name-with-icons"},h("span",{className:"fh-name",title:r.name,role:"link",tabIndex:0,onKeyDown:function(e){if(e.key==="Enter"){e.preventDefault();visit();}}},r.name),h("span",{className:"fh-icons"},kinds.map(function(k){return h(React.Fragment,{key:k},timeMark(k));}))),parts.mass&&h("span",{className:"fh-mass",title:parts.mass},parts.mass)),
           h("div",{className:"fh-chips"},
             r.kind==="peptide"&&h("span",{className:"fh-chip route"},r.nasalFlexible?"NASAL":/subcutaneous|subq/i.test(String(p.route||r.routeTag))?"SUBQ":String(p.route||r.routeTag||"").toUpperCase()),
             states.map(function(s){var a=fluxHomeLocalAt(selectedDay,s.time);return h("span",{key:s.time,className:"fh-chip"+(s.done?" completed":s.skipped?" is-skipped":!viewingTomorrow&&a&&a<now?" late":"")},s.label+(s.done?" ✓":s.skipped?" ↷":""));}),
@@ -12448,13 +12604,40 @@ function DailyProtocolScreen(props){
     }
     function group(label,items){
       if(!items.length)return null;
-      var scheduled=items.filter(function(x){return !(x.asNeeded||x.nasalFlexible);}),asNeeded=items.filter(function(x){return x.asNeeded||x.nasalFlexible;});
-      return h("section",{className:"fh-group",key:label},h("h3",null,label+" · "+items.length),scheduled.length>0&&h("div",{className:"fh-subhead"},"SCHEDULED · "+scheduled.length),scheduled.map(renderCard),asNeeded.length>0&&h("div",{className:"fh-subhead"},"AS NEEDED · "+asNeeded.length),asNeeded.map(renderCard));
+      var scheduled=items.filter(function(x){return !(x.asNeeded||x.nasalFlexible||x.done||x.skipped);}),asNeeded=items.filter(function(x){return x.asNeeded||x.nasalFlexible;}),completed=items.filter(function(x){return x.done&&!x.asNeeded&&!x.nasalFlexible;}),skipped=items.filter(function(x){return x.skipped&&!x.asNeeded&&!x.nasalFlexible;});
+      function subsection(name,list){return list.length?[h("div",{key:name,className:"fh-subhead "+name.toLowerCase().replace(/ /g,"-")},name+" · "+list.length),list.map(renderCard)]:null;}
+      return h("section",{className:"fh-group",key:label},h("h3",null,h("span",null,label),h("span",{className:"fh-group-dot"},"·"),h("span",null,items.length)),subsection("SCHEDULED",scheduled),subsection("AS NEEDED",asNeeded),subsection("COMPLETED",completed),subsection("SKIPPED",skipped));
     }
-    return h("div",{className:"flux-home-v20198"},
+    return h("div",{className:"flux-home-v20199"},
       h("div",{className:"fh-days",role:"group","aria-label":"Schedule day"},["today","tomorrow"].map(function(k){return h("button",{key:k,type:"button",className:homeDay===k?"selected":"",onClick:function(){setHomeDay(k);},"aria-pressed":homeDay===k},k==="today"?"Today":"Tomorrow");})),
-      h("div",{className:"fh-progress"},h("div",{className:"fh-ring",style:{background:"conic-gradient(#49dff5 "+(ratio*360)+"deg,#183b4e 0deg)"}},h("span",null,stats.logged+"/"+stats.total)),h("div",null,h("strong",null,viewingTomorrow?stats.total+" Planned":stats.due+" Due"),h("div",null,stats.logged+" of "+stats.total+" Logged "+(viewingTomorrow?"Tomorrow":"Today")))),
-      h("div",{className:"fh-schedule-heading"},h("span",null,(viewingTomorrow?"TOMORROW'S":"TODAY'S")+" FULL SCHEDULE"),h("span",null,"·"),h("span",{className:"fh-due"},stats.due+" DUE"),h("span",null,"·"),h("span",{className:"fh-total"},stats.logged+"/"+stats.total+" LOGGED")),
+      h("div",{className:"fh-schedule-heading"},h("span",{className:"fh-heading-title"},(viewingTomorrow?"TOMORROW'S":"TODAY'S")+" FULL SCHEDULE"),h("div",{className:"fh-heading-line","aria-hidden":"true"})),
+      (function(){
+        var total=Math.max(0,Number(stats.total)||0);
+        var logged=Math.max(0,Number(stats.logged)||0);
+        var due=Math.max(0,Number(stats.due)||0);
+        var pct=total>0?Math.round((logged/total)*100):0;
+        if(pct>100)pct=100;
+        var tone=pct>=75?"#3ddc97":(pct>=34?"#ffc342":"#ff6078");
+        var ringLength=2*Math.PI*23.5;
+        var ringFraction=total?Math.min(1,logged/total):0;
+        var dueLabel=viewingTomorrow?(total+" Planned"):(due+" Due");
+        var subLabel=logged+" of "+total+" Logged "+(viewingTomorrow?"Tomorrow":"Today");
+        return h("div",{className:"fh-progress","aria-label":"Daily completion "+pct+" percent"},
+          h("div",{className:"fh-ring"},
+            h("svg",{viewBox:"0 0 54 54","aria-hidden":"true",fill:"none"},
+              h("circle",{cx:27,cy:27,r:23.5,stroke:"#214351",strokeWidth:6.4}),
+              ringFraction>0&&h("circle",{cx:27,cy:27,r:23.5,stroke:tone,strokeWidth:6.4,strokeLinecap:"round",transform:"rotate(-90 27 27)",strokeDasharray:ringFraction===1?undefined:(ringLength*ringFraction+" "+ringLength)})),
+            h("span",null,logged+"/"+total)),
+          h("div",{className:"fh-prog-center",style:{"--fh-indent":dueLabel.charAt(0)==="1"?"1.5px":"0.5px"}},
+            h("strong",{className:"fh-prog-main",style:{color:tone}},dueLabel),
+            h("div",{className:"fh-prog-sub"},subLabel)
+          ),
+          h("div",{className:"fh-prog-right"},
+            h("div",{className:"fh-pct",style:{color:tone}},pct+"%"),
+            h("div",{className:"fh-pct-label"},pct>=100?"Complete":"Complete")
+          )
+        );
+      })(),
       h("div",{className:"fh-schedule"},h("div",{className:"fh-toolbar"},h("span",null,"Sort"),["chrono","alpha"].map(function(k){return h("button",{key:k,type:"button",className:dpSortMode===k?"selected":"",onClick:function(){setDpSortMode(k);},"aria-pressed":dpSortMode===k},k==="chrono"?"TIME":"A–Z");}),h("span",{className:"fh-view-label"},"View"),["sections","unified"].map(function(k){return h("button",{key:k,type:"button",className:"fh-view "+(dpLayoutMode===k?"selected":""),onClick:function(){setDpLayoutMode(k);},"aria-pressed":dpLayoutMode===k},k==="sections"?"SPLIT":"ONE LIST");})),
         rows.length?(dpLayoutMode==="unified"?group("ALL ITEMS",rows):[group("PEPTIDES",rows.filter(function(x){return x.kind==="peptide";})),group("SUPPLEMENTS",rows.filter(function(x){return x.kind==="supplement";}))]):h("div",{className:"fh-empty"},"Nothing scheduled.")
       ),
@@ -13126,6 +13309,14 @@ function HomeProtocolPreview(props){
       return dlist.indexOf(dow)>-1;
     }
     if(mode==="5on2off"){var d52=days(st,dd);return d52>=0&&(d52%7)<5;}
+    if(mode==="wfs"||mode==="custom"||mode==="threeday"){
+      var dW=(p.scheduleDays||[]).map(Number);
+      if(dW.length)return dW.indexOf(dow)>-1;
+      if(mode==="wfs")return [0,3,5].indexOf(dow)>-1;
+      if(mode==="threeday")return [1,3,5].indexOf(dow)>-1;
+      return false;
+    }
+    if((p.scheduleDays||[]).length)return p.scheduleDays.map(Number).indexOf(dow)>-1;
     var interval=Math.max(1,Number(p.freqDays)||1);
     return days(st,dd)%interval===0;
   }
@@ -13683,20 +13874,6 @@ function HomeScreen(props){
     /* Header — original design, no top-right score boxes */
     h("div",{className:"hd-header"},
       h("div",null,
-        h("div",{className:"hd-kicker",role:"button",title:"Tap to backup",style:{cursor:"pointer"},onClick:function(e){
-          try{e&&e.stopPropagation&&e.stopPropagation();}catch(_e){}
-          try{
-            if(typeof exportHealthBackupFile==="function"){exportHealthBackupFile({});}
-            else if(typeof exportBackup==="function"){exportBackup();}
-            try{
-              var t=document.createElement("div");
-              t.textContent="Backup saved";
-              t.setAttribute("style","position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#0a0a18;border:1px solid #00e5ff;color:#00e5ff;padding:8px 14px;border-radius:10px;z-index:99999;font-size:12px;font-family:Orbitron,sans-serif;letter-spacing:0.06em");
-              document.body.appendChild(t);
-              setTimeout(function(){try{t.remove();}catch(_r){}},1600);
-            }catch(_t){}
-          }catch(err){console&&console.warn&&console.warn("FLUX backup tap",err);}
-        }},"FLUX"),
         h("h1",{className:"hd-title"},greeting()),
         h("div",{className:"hd-date"},new Date().toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"}))
       )
@@ -13729,8 +13906,11 @@ function HomeScreen(props){
               var m=dose.match(/^(\d+(?:\.\d+)?)\s*(Units?|u|mcg|mg|IU)\b/i);
               if(m)dose=m[1]+" "+m[2].replace(/units?/i,"u");
               var nm=fluxHomeName(nextItem.item||{name:nextItem.name});
-              var compact=nm.length<=12?nm:fluxCompactHomeNextName(nm,12);if(nm.toLowerCase()==="ashwagandha")compact="Ashwa";
-              return h("span",{className:"fh-next-value",title:timeLab+" · "+nm+" · "+dose},h("span",{className:"fh-next-fixed"},timeLab+" · "),h("span",{className:"fh-next-name"},compact),dose&&h("span",{className:"fh-next-fixed"}," · "+dose));
+              var compact=nm.length<=12?nm:fluxCompactHomeNextName(nm,12);
+              var shortName=fluxCompactHomeNextName(nm,7);if(shortName.length>7&&shortName.indexOf(" ")>0)shortName=shortName.split(" ")[0];
+              if(nm.toLowerCase()==="ashwagandha")compact="Ashwa";
+              if(nm.toLowerCase()==="metamucil")shortName="Metamucil";
+              return h("span",{className:"fh-next-value",title:timeLab+" · "+nm+" · "+dose},h("span",{className:"fh-next-fixed"},timeLab+" · "),h("span",{className:"fh-next-name"},h("span",{className:"fh-next-long"},compact),h("span",{className:"fh-next-short"},shortName)),dose&&h("span",{className:"fh-next-fixed"}," · "+dose));
             })()
           : h("span",{style:{fontSize:10,fontWeight:700,color:"#00ffb3"}},"No doses due")
       )
@@ -13747,7 +13927,7 @@ function HomeScreen(props){
       var totalW = (prog && prog.weeks) || plan.durationWeeks || 0;
       var phase = (prog && prog.phase) || plan.currentPhaseLabel || plan.currentPhase || "";
       var pct = (prog && prog.pct!=null) ? prog.pct : (totalW > 0 ? Math.min(100, Math.round((Number(week) / Number(totalW)) * 100)) : 0);
-      var accent = plan.planAccent || "#00e5ff";
+      var accent = "#49dff5";
       var shortN = plan.shortName || plan.name || "Active plan";
       var compounds = plan.compounds || {};
       var activeNames = [];
@@ -15714,6 +15894,62 @@ function isScheduledToday(med, dow){
 
 /* User reconstitution defaults — used when adding a vial or opening the calculator
    so mg + BAC water pre-fill from the standard the user actually runs. */
+window.FLUX_PREMIXED_FORMULATIONS = {
+  "pep-lipo-c-b12": {
+    productName: "LC216 – Lipo Amino Complex",
+    displayName: "Lipo-C + B12",
+    form: "premixed_multi_ingredient_liquid",
+    volumeMl: 10,
+    concentrationMgPerMl: 216,
+    reconstitution: false,
+    ingredientsPerMl: [
+      {name:"Inositol", mg:50},
+      {name:"Choline", mg:50},
+      {name:"Methionine", mg:25},
+      {name:"B5", mg:25},
+      {name:"B6", mg:25},
+      {name:"L-Carnitine", mg:20},
+      {name:"L-Arginine", mg:20},
+      {name:"B12", mg:1}
+    ],
+    displayBasis: "volume",
+    notes: "Premixed 10 mL multi-ingredient liquid. Use volume/units from syringe calibration and product label; do not apply generic single-peptide mg/mcg conversion."
+  },
+  "pep-lipoc": {
+    productName: "LC216 – Lipo Amino Complex",
+    displayName: "LC216 Lipo-C",
+    form: "premixed_multi_ingredient_liquid",
+    volumeMl: 10,
+    concentrationMgPerMl: 216,
+    reconstitution: false,
+    displayBasis: "volume"
+  }
+};
+window.fluxIsPremixedLiquid = function(p){
+  if(!p)return false;
+  if(p.formulationType==="premixed_multi_ingredient_liquid"||p.form==="premixed_multi_ingredient_liquid")return true;
+  if(p.reconDiluent==="none"&&(p.formulationPremixed===true))return true;
+  var id=String(p.id||"");
+  return !!(window.FLUX_PREMIXED_FORMULATIONS&&window.FLUX_PREMIXED_FORMULATIONS[id]);
+};
+window.fluxPremixedMeta = function(p){
+  if(!p)return null;
+  var id=String(p.id||"");
+  var reg=(window.FLUX_PREMIXED_FORMULATIONS&&window.FLUX_PREMIXED_FORMULATIONS[id])||null;
+  if(p.formulationType||p.ingredientsPerMl||p.concentrationMgPerMl){
+    return Object.assign({}, reg||{}, {
+      productName: p.productName||p.fullProductName||(reg&&reg.productName)||p.name,
+      displayName: p.displayName||(reg&&reg.displayName)||p.name,
+      form: p.formulationType||p.form||(reg&&reg.form)||"premixed_multi_ingredient_liquid",
+      volumeMl: p.vialVolumeMl||p.volumeMl||(reg&&reg.volumeMl),
+      concentrationMgPerMl: p.concentrationMgPerMl||(reg&&reg.concentrationMgPerMl),
+      reconstitution: false,
+      ingredientsPerMl: p.ingredientsPerMl||(reg&&reg.ingredientsPerMl),
+      displayBasis: p.displayBasis||(reg&&reg.displayBasis)||"volume"
+    });
+  }
+  return reg;
+};
 window.FLUX_VIAL_DEFAULTS = {
   "pep-selank":  { vialMg: 5,    vialBacMl: 3, vialBacMlNasal: 5, note: "SubQ: 5 mg + 3 mL BAC (30 u ≈ 500 mcg at that recon). Nasal: 5 mg + 5 mL saline → 1,000 mcg/mL ≈ 100 mcg per 0.10 mL spray (~50 sprays)." },
   "pep-semax5":  { vialMg: 5,    vialBacMl: 3, note: "5 mg + 3 mL BAC" },
@@ -20998,8 +21234,72 @@ function protocolOptionsFor(p){
     if(fd>0)return fd+" days frequency";
     return "Custom schedule";
   }
+  function fluxResolveScheduleDays(p){
+    if(!p)return [];
+    var raw=p.scheduleDays||p.daysOfWeek||[];
+    var out=[];
+    var map={sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6};
+    (Array.isArray(raw)?raw:[]).forEach(function(x){
+      if(typeof x==="string"){
+        var m=String(x).toLowerCase().slice(0,3);
+        if(map[m]!=null)out.push(map[m]);
+      }else{
+        var n=Number(x);
+        if(!isNaN(n)&&n>=0&&n<=6)out.push(n);
+      }
+    });
+    return out;
+  }
+  function fluxIsScheduledOnDate(p,date){
+    if(!p)return false;
+    var mode=String(p.scheduleMode||"").toLowerCase();
+    var d=new Date(String(date).slice(0,10)+"T00:00:00");
+    if(isNaN(d.getTime()))return false;
+    var dow=d.getDay();
+    var days=fluxResolveScheduleDays(p);
+    if(mode==="wfs"||mode==="custom"||mode==="threeday"){
+      if(days.length)return days.indexOf(dow)>-1;
+      if(mode==="wfs")return [0,3,5].indexOf(dow)>-1;
+      if(mode==="threeday")return [1,3,5].indexOf(dow)>-1;
+      return false;
+    }
+    if(mode==="weekdays"){
+      if(days.length)return days.indexOf(dow)>-1;
+      return [1,2,3,4,5].indexOf(dow)>-1;
+    }
+    if(mode==="mwf")return [1,3,5].indexOf(dow)>-1;
+    if(mode==="weekly"){
+      if(days.length)return days.indexOf(dow)>-1;
+      try{
+        var sd=new Date(String(p.startDate||date).slice(0,10)+"T00:00:00");
+        if(!isNaN(sd.getTime()))return dow===sd.getDay();
+      }catch(e){}
+      return false;
+    }
+    if(mode==="daily")return true;
+    if(mode==="5on2off"){
+      try{
+        var s52=new Date(String(p.startDate||date).slice(0,10)+"T00:00:00");
+        var d52=Math.floor((d-s52)/86400000);
+        var on5=Number(p.daysOn)||5, off2=Number(p.daysOff)||2;
+        var span=Math.max(1,on5+off2);
+        return d52>=0 && (d52%span)<on5;
+      }catch(e5){return false;}
+    }
+    if(days.length)return days.indexOf(dow)>-1;
+    if(mode===""||mode==="interval"||mode==="cycle"){
+      try{
+        var start=new Date(String(p.startDate||date).slice(0,10)+"T00:00:00");
+        var interval=Math.max(1,Number(p.freqDays)||1);
+        var diff=Math.floor((d-start)/86400000);
+        return diff>=0&&diff%interval===0;
+      }catch(e2){return false;}
+    }
+    return false;
+  }
   function isScheduledDate(p,date){
-    var mode=fluxText(p.scheduleMode,"daily"),d=new Date(date+"T00:00:00");
+    if(!p)return false;
+    var d=new Date(String(date).slice(0,10)+"T00:00:00");
     if(isNaN(d.getTime()))return false;
     if(p.startDate){
       var startBoundary=new Date(String(p.startDate)+"T00:00:00");
@@ -21014,40 +21314,9 @@ function protocolOptionsFor(p){
         if(d>endBoundary)return false;
       }
     }
-    if(mode==="daily")return true;
-    if(mode==="mwf")return [1,3,5].indexOf(d.getDay())>-1;
-    /* Weekly: prefer explicit daysOfWeek / scheduleDays (0=Sun…6=Sat). Else startDate weekday. */
-    if(mode==="weekly"){
-      var wdays=[];
-      try{
-        var raw=p.daysOfWeek||p.scheduleDays||[];
-        if(Array.isArray(raw)&&raw.length){
-          raw.forEach(function(x){
-            if(typeof x==="string"){
-              var m=String(x).toLowerCase().slice(0,3);
-              var map={sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6};
-              if(map[m]!=null)wdays.push(map[m]);
-            }else{
-              var n=Number(x);
-              if(!isNaN(n))wdays.push(n);
-            }
-          });
-        }
-      }catch(e){}
-      if(wdays.length)return wdays.indexOf(d.getDay())>-1;
-      return d.getDay()===new Date((p.startDate||date)+"T00:00:00").getDay();
-    }
-    if(mode==="weekdays"){
-      var sd=(p.scheduleDays&&p.scheduleDays.length)?p.scheduleDays.map(Number):[1,2,3,4,5];
-      return sd.indexOf(d.getDay())>-1;
-    }
-    if(mode==="5on2off"){
-      var s52=new Date((p.startDate||date)+"T00:00:00"),d52=Math.floor((d-s52)/86400000);
-      return d52>=0 && (d52%7)<5;
-    }
-    var start=new Date((p.startDate||date)+"T00:00:00"),interval=Math.max(1,Number(p.freqDays)||(mode==="cycle"?3:1)),diff=Math.floor((d-start)/86400000);
-    return diff>=0&&diff%interval===0;
+    return fluxIsScheduledOnDate(p, date);
   }
+
   function cycleStatus(p,date){
     if(!p.startDate)return "Not started";
     var on=parseInt(p.cycleOnDays,10),off=parseInt(p.cycleOffDays,10);
@@ -24489,8 +24758,10 @@ function renderStartStaging(){
     var mode=fluxText(p.scheduleMode,"daily");
     var days=(p.scheduleDays||[]).map(Number);
     if(mode==="mwf"){mode="threeday";days=[1,3,5];}
-    if(mode==="weekdays"&&days.length===3)mode="threeday";
+    if(mode==="wfs"){mode="threeday";if(!days.length)days=[0,3,5];}
+    if((mode==="weekdays"||mode==="custom")&&days.length===3)mode="threeday";
     if(mode==="weekdays"&&days.length!==3&&days.length!==5)mode="weekdays";
+    if(mode==="custom"&&days.length)mode=(days.length===3?"threeday":"weekdays");
     setScheduleEdit({
       id:p.id, name:(window.fluxPepDisplayName?window.fluxPepDisplayName(p):fluxText(p.name)), mode:mode,
       freqDays:Number(p.freqDays)||1, days:days.slice(),
@@ -24509,7 +24780,7 @@ function renderStartStaging(){
       return (prev||[]).map(function(p){
         if(fluxText(p.id)!==fluxText(scheduleEdit.id))return p;
         var next=Object.assign({},p,{targetTime:scheduleEdit.targetTime||p.targetTime||"09:00"});
-        if(mode==="threeday"){next.scheduleMode="weekdays";next.scheduleDays=days;next.freqDays=1;}
+        if(mode==="threeday"){var sorted=days.slice().sort();var isWfs=sorted.length===3&&sorted[0]===0&&sorted[1]===3&&sorted[2]===5;next.scheduleMode=isWfs?"wfs":"weekdays";next.scheduleDays=days;next.freqDays=1;}
         else if(mode==="5on2off"){next.scheduleMode="5on2off";next.scheduleDays=[];next.freqDays=1;}
         else if(mode==="weekdays"){next.scheduleMode="weekdays";next.scheduleDays=days.length?days:[1,2,3,4,5];next.freqDays=1;}
         else if(mode==="custom"){next.scheduleMode="daily";next.scheduleDays=[];next.freqDays=freq;}
@@ -24750,7 +25021,7 @@ var isAsNeed=typeof pcxIsAsNeeded==="function"&&pcxIsAsNeeded(p);
         vialRunOutDate=null;
       }
     }catch(_rm){}
-    return h("div",{className:"pcx-card"+(isOos?" pcx-oos":(lowInv?" pcx-low-inv":""))+(planCls?(" "+planCls):"")+(typeof fluxIsLastDoseBeforeTitration==="function"&&fluxIsLastDoseBeforeTitration(p)?(" flux-titrate-card"):""),key:p.id,id:"pcx-card-"+p.id,"data-plan":(planLab||vialTagLab||undefined),style:Object.assign({position:"relative"},(isOos)?{border:"2px solid #ff6b9d",boxShadow:"0 0 16px rgba(255,107,157,.4)"}:(lowInv||vialExpired)?{border:"2px solid #ff3b5c",boxShadow:"0 0 18px rgba(255,59,92,.35)"}:(vialWatch?{border:"1.5px solid rgba(255,179,71,.85)",boxShadow:"0 0 16px rgba(255,179,71,.3)"}:{}),planCls?{"--plan-accent":planAccent}:{})},
+    return h("div",{className:"pcx-card"+(isOos?" pcx-oos":(lowInv?" pcx-low-inv":""))+(planCls?(" "+planCls):"")+((!paused&&n&&fluxPlannedIncrease(p,n.date))||(typeof fluxIsLastDoseBeforeTitration==="function"&&fluxIsLastDoseBeforeTitration(p))?(" flux-titrate-card"):""),key:p.id,id:"pcx-card-"+p.id,"data-plan":(planLab||vialTagLab||undefined),style:Object.assign({position:"relative"},(isOos)?{border:"2px solid #ff6b9d",boxShadow:"0 0 16px rgba(255,107,157,.4)"}:(lowInv||vialExpired)?{border:"2px solid #ff3b5c",boxShadow:"0 0 18px rgba(255,59,92,.35)"}:(vialWatch?{border:"1.5px solid rgba(255,179,71,.85)",boxShadow:"0 0 16px rgba(255,179,71,.3)"}:{}),planCls?{"--plan-accent":planAccent}:{})},
       (typeof fluxTodCornerNode==="function"?fluxTodCornerNode(p):null),
       (function(){
         var tags=[];
@@ -30850,12 +31121,15 @@ function suppPlannerTime(m){
   return ({morning:"08:00",midday:"12:00",afternoon:"15:00",evening:"20:00",bedtime:"21:30",anytime:"12:00"})[dp]||"12:00";
 }
 
+var fluxSupplementTarget=null;
 function MedsScreen(props){
+  var targetId=useState(fluxSupplementTarget)[0];
+  useEffect(function(){fluxSupplementTarget=null;},[]);
   var medications=props.medications, setMedications=props.setMedications;
   var supplementLibrary=props.supplementLibrary, setSupplementLibrary=props.setSupplementLibrary;
   var personalSchedule=props.personalSchedule, setPersonalSchedule=props.setPersonalSchedule;
   var si=useSectionIntro("meds");
-  var _section=useState("active"); var section=_section[0], setSection=_section[1];
+  var _section=useState(targetId?"index":"active"); var section=_section[0], setSection=_section[1];
   var _search=useState(""); var search=_search[0], setSearch=_search[1];
   var _expanded=useState({}); var expanded=_expanded[0], setExpanded=_expanded[1];
   var _addOpen=useState(false); var addOpen=_addOpen[0], setAddOpen=_addOpen[1];
@@ -30870,52 +31144,16 @@ function MedsScreen(props){
   var _mealContext=useState("anytime"); var mealContext=_mealContext[0], setMealContext=_mealContext[1];
   var _brand=useState(""); var brand=_brand[0], setBrand=_brand[1];
   var _specific=useState(""); var specific=_specific[0], setSpecific=_specific[1];
+  var _extraTimes=useState([]); var extraTimes=_extraTimes[0],setExtraTimes=_extraTimes[1];
+  var _scoopGrams=useState(""); var scoopGrams=_scoopGrams[0],setScoopGrams=_scoopGrams[1];
   var _amount=useState(""); var amount=_amount[0], setAmount=_amount[1];
   var _unit=useState("units"); var unit=_unit[0], setUnit=_unit[1];
   var _cats=useState([]); var cats=_cats[0], setCats=_cats[1];
   var _notice=useState(""); var notice=_notice[0], setNotice=_notice[1];
 
-  var _suppStackSeed=usePersist("supp_stack_2026_11_v1", false);
-  var suppStackSeeded=_suppStackSeed[0], setSuppStackSeeded=_suppStackSeed[1];
-  useEffect(function(){
-    if(suppStackSeeded)return;
-    var stack=[
-      {name:"Brain-Support Multivitamin",brand:"Focus Factor Nutrition for the Brain",dose:"4 tablets",dayPart:"morning",mealContext:"with_food",timeOfDay:"morning",specificTime:null,categories:["energy","general"],freqType:"daily"},
-      {name:"Omega-3 (Fish Oil)",brand:"Spring Valley Omega-3",dose:"1 softgel, 1,000 mg fish oil",dayPart:"morning",mealContext:"with_food",timeOfDay:"morning",specificTime:null,categories:["heart","general"],freqType:"daily"},
-      {name:"L-Carnitine",brand:"Spring Valley",dose:"1 tablet (500 mg)",dayPart:"morning",mealContext:"with_food",timeOfDay:"morning",specificTime:null,categories:["energy","general"],freqType:"daily"},
-      {name:"Creatine Monohydrate",brand:"Six Star Pro Nutrition 100% Creatine, unflavored",dose:"2 scoops (10 g)",dayPart:"morning",mealContext:"with_food",timeOfDay:"morning",specificTime:null,categories:["performance","general"],freqType:"daily"},
-      {name:"Psyllium Husk Fiber",brand:"Metamucil Sugar-Free Orange",dose:"1 tsp in 8 oz water",dayPart:"morning",mealContext:"between_meals",timeOfDay:"morning",specificTime:null,categories:["digestion","general"],freqType:"daily",notes:"Take about 2 hours apart from other supplements/meds"},
-      {name:"Papaya Enzyme Complex",brand:"Spring Valley chewable",dose:"Per label, chew with a meal",dayPart:"midday",mealContext:"with_food",timeOfDay:"anytime",specificTime:"12:00",categories:["digestion","general"],freqType:"daily"},
-      {name:"Ashwagandha",brand:"Spring Valley KSM-66 gummies",dose:"2 gummies",dayPart:"evening",mealContext:"with_food",timeOfDay:"evening",specificTime:null,categories:["stress","general"],freqType:"daily"},
-      {name:"Magnesium Glycinate",brand:"Spring Valley",dose:"2 capsules (200 mg magnesium)",dayPart:"evening",mealContext:"with_food",timeOfDay:"evening",specificTime:"17:30",categories:["sleep","general"],freqType:"daily"}
-    ];
-    function norm(s){return normalizeText(String(s||""));}
-    setMedications(function(prev){
-      var list=Array.isArray(prev)?prev.slice():[];
-      stack.forEach(function(item){
-        var ni=norm(item.name);
-        var idx=-1;
-        for(var i=0;i<list.length;i++){ if(list[i]&&list[i].type!=="medication"&&norm(list[i].name)===ni){idx=i;break;} }
-        if(idx>=0){
-          var keep=list[idx];
-          list[idx]=Object.assign({},keep,{
-            name:item.name,brand:item.brand,dose:item.dose,dayPart:item.dayPart,mealContext:item.mealContext,
-            timeOfDay:item.timeOfDay,specificTime:item.specificTime,categories:item.categories,freqType:"daily",
-            active:true,type:"supplement",notes:keep.notes||item.notes||""
-          });
-        }else{
-          list.push(Object.assign({id:uid(),type:"supplement",active:true,takenDates:[],notes:item.notes||"",route:""},item));
-        }
-      });
-      return list;
-    });
-    try{
-      if(typeof setPersonalSchedule==="function"){ /* optional sync */ }
-    }catch(e){}
-    setSuppStackSeeded(true);
-    try{ setNotice("8 supplements added/updated"); setTimeout(function(){setNotice("");},2200); }catch(e){}
-  },[suppStackSeeded]);
-
+  /* Home/Active use the imported, profile-scoped supplement records.
+     Legacy personal stack auto-seeding removed: entering this screen must not
+     overwrite configured doses, meal context or schedule, nor add duplicate items. */
 
   var today=todayStr();
   var dow=MED_DAYS[new Date().getDay()].id;
@@ -30932,6 +31170,14 @@ function MedsScreen(props){
     var bv=b.specificTime?timeToMin(b.specificTime):({morning:480,anytime:720,evening:1200}[b.timeOfDay||"anytime"]||720);
     return av-bv||(a.name||"").localeCompare(b.name||"");
   });
+  var targetMed=active.find(function(m){return m.id===targetId;});
+  var targetEntry=targetMed&&library.find(function(x){return normalizeText(x.name)===normalizeText(targetMed.name);});
+  if(targetMed&&!targetEntry){targetEntry=targetMed;library=library.concat(targetMed).sort(function(a,b){return a.name.localeCompare(b.name);});}
+  useEffect(function(){
+    if(!targetEntry)return;
+    var t=setTimeout(function(){var el=document.getElementById("supp-target-"+targetEntry.id);if(el)el.scrollIntoView({block:"center"});},140);
+    return function(){clearTimeout(t);};
+  },[targetEntry&&targetEntry.id]);
   var filtered=library.filter(function(item){return !search||normalizeText((item.name||"")+" "+(item.benefit||"")).indexOf(normalizeText(search))>-1;});
   var scheduledToday=medications.filter(function(m){if(!isSupplementItem(m)||!isScheduledToday(m,dow))return false; var mpid=m.personId!=null&&m.personId!==""?String(m.personId):"person-me"; return mpid===_suppPid;}).slice().sort(function(a,b){
     var av=a.specificTime?timeToMin(a.specificTime):({morning:480,anytime:720,evening:1200}[a.timeOfDay||"anytime"]||720);
@@ -30940,19 +31186,31 @@ function MedsScreen(props){
   });
   var asNeeded=medications.filter(function(m){if(!isSupplementItem(m)||m.freqType!=="asneeded")return false; var mpid=m.personId!=null&&m.personId!==""?String(m.personId):"person-me"; return mpid===_suppPid;});
 
-  function resetForm(){setName("");setDose("");setBenefit("");setFreq("daily");setDays([]);setTime("anytime");setDayPart("anytime");setMealContext("anytime");setBrand("");setSpecific("");setAmount("");setUnit("units");setCats(["general"]);setEditing(null);}
+  function resetForm(){setName("");setDose("");setBenefit("");setFreq("daily");setDays([]);setTime("anytime");setDayPart("anytime");setMealContext("anytime");setBrand("");setSpecific("");setExtraTimes([]);setScoopGrams("");setAmount("");setUnit("units");setCats(["general"]);setEditing(null);}
   function openAdd(){resetForm();setAddOpen(true);}
-  function openEdit(m){setEditing(m.id);setName(m.name||"");setDose(m.dose||"");setBenefit(m.benefit||"");setFreq(m.freqType||"daily");setDays(m.days||[]);setTime(m.timeOfDay||"anytime");setDayPart(m.dayPart||m.timeOfDay||"anytime");setMealContext(m.mealContext||"anytime");setBrand(m.brand||"");setSpecific(m.specificTime||"");setAmount(m.trackAmount!=null?String(m.trackAmount):"");setUnit(m.trackUnit||"units");setCats(m.categories&&m.categories.length?m.categories:["general"]);setAddOpen(true);}
+  function openEdit(m){setEditing(m.id);setName(m.name||"");setDose(m.dose||"");setBenefit(m.benefit||"");setFreq(m.freqType||"daily");setDays(m.days||[]);setTime(m.timeOfDay||"anytime");setDayPart(m.dayPart||m.timeOfDay||"anytime");setMealContext(m.mealContext||"anytime");setBrand(m.brand||"");setSpecific(m.specificTime||(fluxHomeSlotTimes(m,today,"")[0]||{}).time||"");setExtraTimes((m.scheduleTimes||[]).slice(1).map(function(st){return fluxHomeHM(typeof st==="string"?st:st.time);}));setScoopGrams(m.gramsPerScoop==null?"":String(m.gramsPerScoop));setAmount(m.trackAmount!=null?String(m.trackAmount):"");setUnit(m.trackUnit||"units");setCats(m.categories&&m.categories.length?m.categories:["general"]);setAddOpen(true);}
   function toggleDay(d){setDays(function(prev){return prev.indexOf(d)>-1?prev.filter(function(x){return x!==d;}):prev.concat([d]);});}
   function toggleCat(k){setCats(function(prev){return prev.indexOf(k)>-1?prev.filter(function(x){return x!==k;}):prev.concat([k]);});}
   function saveSupplement(){
     if(!name.trim())return;
-    var record={name:name.trim(),type:"supplement",route:"",dose:dose.trim(),benefit:benefit.trim(),freqType:freq,days:days,timeOfDay:time,specificTime:null,trackAmount:amount!==""?parseFloat(amount):null,trackUnit:unit,categories:cats.length?cats:["general"]};
+    var additional=extraTimes.map(fluxHomeHM).filter(Boolean);
+    if(extraTimes.some(function(t){return !fluxHomeHM(t);})||additional.length&&(!fluxHomeHM(specific)||new Set([fluxHomeHM(specific)].concat(additional)).size!==additional.length+1)){setNotice("Set distinct valid times for every dose.");return;}
+    if(scoopGrams!==""&&(!(Number(scoopGrams)>0)||!isFinite(Number(scoopGrams)))){setNotice("Grams per scoop must be positive.");return;}
+    var record={name:name.trim(),type:"supplement",route:"",dose:dose.trim(),benefit:benefit.trim(),freqType:freq,days:days,timeOfDay:time,dayPart:dayPart,mealContext:mealContext,brand:brand.trim(),specificTime:specific||null,trackAmount:amount!==""?parseFloat(amount):null,trackUnit:unit,categories:cats.length?cats:["general"],gramsPerScoop:scoopGrams===""?null:Number(scoopGrams)};
     if(editing){
-      setMedications(medications.map(function(m){return m.id===editing?Object.assign({},m,record):m;}));
+      setMedications(medications.map(function(m){if(m.id!==editing||String(m.personId||"person-me")!==String(props.activePersonId||"person-me"))return m;
+        var updated=Object.assign({},m,record);
+        var oldTimes=(m.scheduleTimes||[]).map(function(st){return fluxHomeHM(typeof st==="string"?st:st.time);});
+        var newTimes=[fluxHomeHM(specific)].concat(additional).filter(Boolean);
+        if(JSON.stringify(oldTimes)!==JSON.stringify(newTimes)&&((m.scheduleTimes||[]).length||additional.length)){
+          updated.scheduleTimes=newTimes.map(function(tm){var previous=(m.scheduleTimes||[]).find(function(st){return fluxHomeHM(typeof st==="string"?st:st.time)===tm;});return previous||{time:tm,label:fmtTime12(tm),from:today};});
+        }
+        if(mealContext!==m.mealContext)delete updated.homeShowFood;
+        return updated;}));
       setSupplementLibrary(supplementLibrary.map(function(x){return normalizeText(x.name)===normalizeText(name)?Object.assign({},x,record):x;}));
     }else{
-      setMedications(medications.concat([Object.assign({id:uid(),takenDates:[],active:false},record)]));
+      if(additional.length)record.scheduleTimes=[fluxHomeHM(specific)].concat(additional).map(function(tm){return {time:tm,label:fmtTime12(tm),from:today};});
+      setMedications(medications.concat([Object.assign({id:uid(),personId:String(props.activePersonId||"person-me"),takenDates:[],active:false},record)]));
       if(!supplementLibrary.some(function(x){return normalizeText(x.name)===normalizeText(record.name);})){setSupplementLibrary(supplementLibrary.concat([Object.assign({id:uid(),active:false,takenDates:[]},record)]));}
     }
     setAddOpen(false);resetForm();
@@ -30962,7 +31220,12 @@ function MedsScreen(props){
     setMedications(medications.concat([{id:uid(),name:item.name,type:"supplement",route:"",dose:item.dose||"As labeled",benefit:item.benefit||"",freqType:item.freqType||"daily",days:item.days||[],timeOfDay:item.timeOfDay||"anytime",specificTime:item.specificTime||null,trackAmount:item.trackAmount!=null?item.trackAmount:null,trackUnit:item.trackUnit||"units",categories:item.categories||["general"],notes:"",takenDates:[],active:true}]));
     setNotice(item.name+" added to Active");setTimeout(function(){setNotice("");},2200);
   }
-  function toggleTaken(id){setMedications(medications.map(function(m){if(m.id!==id)return m;var taken=(m.takenDates||[]).indexOf(today)>-1;return Object.assign({},m,{takenDates:taken?(m.takenDates||[]).filter(function(d){return d!==today;}):(m.takenDates||[]).concat([today])});}));}
+  function toggleTaken(id){setMedications(function(prev){return prev.map(function(m){
+    if(m.id!==id||String(m.personId||"person-me")!==String(props.activePersonId||"person-me"))return m;
+    var states=fluxHomeSuppStates(m,today,suppPlannerTime(m)),pending=states.find(function(st){return !st.done&&!st.skipped;});
+    if(pending)return fluxHomeSuppEvent(m,today,pending.time,false,new Date());
+    return Object.assign({},m,{takenDates:(m.takenDates||[]).filter(function(d){return d!==today;}),homeSlotEvents:(m.homeSlotEvents||[]).filter(function(e){return e.localDate!==today;})});
+  });});}
   function remove(id){setMedications(medications.filter(function(m){return m.id!==id;}));setAddOpen(false);resetForm();}
   function toggleStack(id){setExpanded(function(prev){var n=Object.assign({},prev);n[id]=!n[id];return n;});}
   function buildStack(p){
@@ -30975,7 +31238,7 @@ function MedsScreen(props){
   function tl(m){return timingLabel(m);}
   function fl(m){if(m.freqType==="asneeded")return "As needed";if(m.freqType==="days")return (m.days||[]).map(function(d){var x=MED_DAYS.find(function(y){return y.id===d;});return x?x.l:d;}).join(" · ")||"Specific days";return "Daily";}
   function activeRow(m,i){var taken=(m.takenDates||[]).indexOf(today)>-1;return h("div",{key:m.id,className:"supp-active-row"},h("div",{className:"supp-row-main",onClick:function(){openEdit(m);}},h("div",{className:"supp-row-title"},m.name),m.brand&&h("div",{className:"muted",style:{fontSize:9,marginTop:1}},m.brand),h("div",{className:"supp-row-dose"},(m.trackAmount!=null?m.trackAmount+" "+(m.trackUnit||"units"):m.dose||"Dose not set")+" · "+tl(m)),h("div",{className:"supp-row-meta"},fl(m))),h("div",{className:"supp-row-actions"},h("button",{type:"button",className:"btn btn-ghost btn-xs",onClick:function(e){e.stopPropagation();openEdit(m);}},"Edit"),h("button",{type:"button",className:"btn btn-xs "+(taken?"btn-green":"btn-pink"),onClick:function(e){e.stopPropagation();toggleTaken(m.id);}},taken?"✓":"Log"),h("button",{type:"button",className:"btn btn-ghost btn-xs supp-row-remove",onClick:function(e){e.stopPropagation();remove(m.id);}},"×")));}
-  function indexCard(item,i){var added=medications.some(function(m){return normalizeText(m.name)===normalizeText(item.name);});return h("div",{key:item.id,className:"supp-index-card"},h("div",{className:"eyebrow"},"INDEX"),h("h2",null,item.name),h("div",{className:"supp-index-dose"},item.dose||"As labeled"),h("div",{className:"supp-index-time"},(item.timeOfDay||"anytime").charAt(0).toUpperCase()+(item.timeOfDay||"anytime").slice(1)),item.benefit&&h("div",{className:"supp-index-benefit"},item.benefit),h("div",{className:"peptide-index-actions"},h("button",{className:"btn btn-pink btn-xs",disabled:added,onClick:function(){addFromIndex(item);}},added?"In Active":"Add"),h("button",{className:"btn btn-ghost btn-xs",onClick:function(){openEdit(item);}},"Edit")));}
+  function indexCard(item,i){var added=medications.some(function(m){return normalizeText(m.name)===normalizeText(item.name);});return h("div",{key:item.id,id:"supp-target-"+item.id,className:"supp-index-card"},h("div",{className:"eyebrow"},"INDEX"),h("h2",null,item.name),h("div",{className:"supp-index-dose"},item.dose||"As labeled"),h("div",{className:"supp-index-time"},(item.timeOfDay||"anytime").charAt(0).toUpperCase()+(item.timeOfDay||"anytime").slice(1)),item.benefit&&h("div",{className:"supp-index-benefit"},item.benefit),h("div",{className:"peptide-index-actions"},h("button",{className:"btn btn-pink btn-xs",disabled:added,onClick:function(){addFromIndex(item);}},added?"In Active":"Add"),h("button",{className:"btn btn-ghost btn-xs",onClick:function(){openEdit(item);}},"Edit")));}
   function categoryCard(cat){var items=library.filter(function(x){return (x.categories||[]).indexOf(cat.key)>-1;});return h("div",{key:cat.key,className:"supp-category-card"},h("div",{className:"supp-category-head"},h("div",null,h("div",{className:"eyebrow",style:{color:cat.color}},cat.label),h("div",{className:"muted"},items.length+" indexed")),h("button",{className:"btn btn-ghost btn-xs",onClick:function(){items.slice(0,99).forEach(function(x){if(!medications.some(function(m){return normalizeText(m.name)===normalizeText(x.name);}))addFromIndex(x);});}},"ADD ALL")),items.map(function(x,i){return h("div",{key:x.id,className:"supp-category-row"},h("div",{style:{flex:1,minWidth:0}},h("div",{className:"supp-row-title"},x.name),h("div",{className:"muted"},x.dose||"As labeled")),h("button",{className:"btn btn-ghost btn-xs",onClick:function(){openEdit(x);}},"EDIT"),h("button",{className:"btn btn-green btn-xs",onClick:function(){addFromIndex(x);}},"ADD"));}));}
 
   function renderEditor(){
@@ -30998,6 +31261,10 @@ function MedsScreen(props){
             h("div",{className:"chip-row"},[["fasted","Fasted"],["with_food","With Food"],["between_meals","Between Meals"],["anytime"]].map(function(x){return h("button",{type:"button",key:x[0],className:"chip"+(mealContext===x[0]?" on":""),onClick:function(){setMealContext(x[0]);}},x[1]);})),
             h("div",{className:"fl"},h("label",null,"EXACT TIME (OPTIONAL)"),h("input",{type:"time",className:"fi",value:specific,onChange:function(e){setSpecific(e.target.value);}}),h("div",{className:"muted",style:{marginTop:5}},"Exact times are shown in chronological order throughout FLUX."))
           ),
+          h("div",{className:"fl"},h("label",null,"ADDITIONAL DAILY DOSE TIMES"),
+            extraTimes.map(function(tm,i){return h("div",{key:i,style:{display:"flex",gap:8,marginBottom:4}},h("input",{type:"time",className:"fi",value:tm,"aria-label":"Additional dose "+(i+2),onChange:function(e){setExtraTimes(function(prev){return prev.map(function(t,j){return i===j?e.target.value:t;});});}}),h("button",{type:"button",className:"btn btn-ghost btn-xs",onClick:function(){setExtraTimes(function(prev){return prev.filter(function(t,j){return i!==j;});});}},"Remove"));}),
+            h("button",{type:"button",className:"btn btn-ghost btn-xs",onClick:function(){setExtraTimes(function(prev){return prev.concat([""]);});}},"+ Add time")),
+          h("div",{className:"fl"},h("label",null,"GRAMS PER SCOOP (OPTIONAL)"),h("input",{type:"number",min:"0",step:"any",className:"fi",value:scoopGrams,onChange:function(e){setScoopGrams(e.target.value);}})),
           h("div",{className:"fl"},
             h("label",null,"HOW OFTEN"),
             h("div",{className:"chip-row"},[["daily","Daily"],["days","Specific Days"],["asneeded","As Needed"]].map(function(x){return h("button",{type:"button",key:x[0],className:"chip"+(freq===x[0]?" on":""),onClick:function(){setFreq(x[0]);}},x[1]);}))
@@ -38914,63 +39181,135 @@ details.flux-completed-vials,
 </style>
 
 
-<style id="flux-home-20198">
-/* Locked original cyan/gold HOME design; scoped to Home, not global theme. */
-.home-screen.home-dash.home-os-shell{font-family:Inter,system-ui,sans-serif!important;color:#edf9ff!important;padding-inline:4px!important}
-.home-os-shell .hd-title{font-family:Inter,system-ui,sans-serif!important;font-size:clamp(19px,5.8vw,23px)!important;letter-spacing:.035em!important;font-weight:800!important;color:#edf9ff!important}
-.home-os-shell .hd-kicker{font-size:9px!important;line-height:1.1!important;letter-spacing:.12em!important;color:#6be7ff!important;opacity:.8!important;margin:0 0 3px!important}
-.home-os-shell .hd-date{color:#9bb1c3!important;font-size:13px!important}
-.home-os-shell .home-person-row{justify-content:space-between!important}
-.home-os-shell .home-next-chip{justify-content:center!important;gap:4px!important;padding-inline:5px!important;height:30px!important;max-height:30px!important;font-family:Inter,system-ui,sans-serif!important}
-.home-os-shell .home-next-chip .fh-next-value{display:flex!important;align-items:center;justify-content:center;gap:3px;min-width:0;white-space:nowrap;font-size:clamp(8px,2.6vw,10.5px)!important}
-.home-os-shell .fh-next-name{overflow:hidden;text-overflow:ellipsis;min-width:0}
-.home-os-shell .fh-next-fixed{flex:0 0 auto}
-.home-os-shell .hd-plan-card{font-family:Inter,system-ui,sans-serif!important;border-color:#37859b!important;background:rgba(9,28,41,.88)!important;padding:12px!important}
-.flux-home-v20198{--fh-panel:#07151f;--fh-stroke:#233c4a;--fh-text:#edf9ff;--fh-muted:#9bb1c3;--fh-cyan:#6be7ff;--fh-gold:#ffc342;--fh-pink:#ff929b;--fh-purple:#d196ff;display:block;color:var(--fh-text);font-family:Inter,system-ui,sans-serif;font-size:12px;min-width:0;width:100%;box-sizing:border-box}
-.flux-home-v20198 *{box-sizing:border-box}
-.flux-home-v20198 button{font:inherit;font-weight:700;cursor:pointer;line-height:1.1}
-.fh-days{display:grid;grid-template-columns:1fr 1fr;padding:2px;background:#091720;border:1px solid #2d5669;border-radius:6px;height:34px;gap:2px}
-.fh-days button{border:1px solid transparent;background:transparent;color:#9bb1c3;border-radius:5px}
-.fh-days button.selected{background:#153343;border-color:#3b7586;color:#87eaff}
-.fh-progress{display:flex;align-items:center;gap:12px;margin:12px 3px;color:#9bb1c3}
-.fh-progress strong{font-size:26px;font-weight:500;display:block;color:#ff929b;line-height:1.15;margin-bottom:4px}
-.fh-ring{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;flex:0 0 60px}
-.fh-ring span{display:grid;place-items:center;width:46px;height:46px;background:#07151f;border-radius:50%;font-size:14px;color:#edf9ff;font-weight:800}
-.fh-schedule-heading{display:flex;justify-content:space-between;align-items:center;gap:3px;margin:10px 0;color:#6be7ff;font:600 clamp(7px,2.25vw,10px)/1.3 ui-monospace,monospace;letter-spacing:clamp(0px,.11vw,.45px);white-space:nowrap}
+<style id="flux-home-20199">
+/* FLUX HOME — permanent cyan/gold reference, CSS geometry at 390 CSS px.
+   All selectors are Home-scoped; do not activate the alternate theme. */
+.app.flux-home-active {
+  background-color:#071019!important;
+  background-image:radial-gradient(ellipse at 50% 28%,rgba(12,43,58,.48),transparent 65%),linear-gradient(rgba(111,212,244,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(111,212,244,.045) 1px,transparent 1px)!important;
+  background-size:auto,38px 38px,38px 38px!important;
+}
+#root .app.flux-home-active > .top-bar {
+  height:calc(56px + env(safe-area-inset-top,0px))!important;
+  padding:env(safe-area-inset-top,0px) 0 0!important;
+  justify-content:center!important; align-items:center!important;
+  background:#081019!important; border-bottom:1px solid #234451!important;
+  box-shadow:none!important;
+}
+#root .app.flux-home-active > .top-bar:after{width:160px;height:1px;background:#60d6ef;box-shadow:none}
+#root .app.flux-home-active .top-bar-word {font-family:Arial,system-ui,sans-serif!important;font-size:18px!important;font-weight:700!important;letter-spacing:4px!important;gap:7px!important;color:#edf9ff!important;text-shadow:none!important;line-height:1!important}
+#root .app.flux-home-active .top-bar-word .sub {font-family:Arial,system-ui,sans-serif!important;font-size:12px!important;font-weight:500!important;letter-spacing:4px!important;color:#ffc342!important;opacity:1!important;margin:0 0 0 4px!important;align-self:center!important}
+#root .app.flux-home-active .top-bar-bolt-svg{width:26px!important;height:15px!important;margin:0!important}
+#root .app.flux-home-active .top-bar-bolt-svg path{stroke-width:6!important;stroke-dasharray:none!important;animation:none!important}
+#root .app.flux-home-active > .flux-main-scroll {--flux-side-gap:7px;padding-left:max(7px,calc((100vw - 760px)/2))!important;padding-right:max(7px,calc((100vw - 760px)/2))!important;padding-top:0!important}
+#root .app.flux-home-active > .flux-main-scroll > .home-os-shell {padding:0 0 8px!important;width:100%!important;max-width:760px!important;overflow:visible!important;box-sizing:border-box!important;color:#edf9ff!important;font-family:Arial,system-ui,sans-serif!important}
+#root .home-os-shell .hd-header {height:auto!important;min-height:0!important;padding:0!important;margin:11px 7px 8px!important;width:calc(100% - 14px)!important;position:relative!important;display:block!important}
+#root .home-os-shell .hd-header > div:first-child {position:relative!important;overflow:visible!important}
+#root .home-os-shell .hd-title {font-family:Arial,system-ui,sans-serif!important;font-size:24px!important;line-height:28px!important;font-weight:700!important;margin:0!important;text-transform:uppercase!important;letter-spacing:0!important;text-shadow:none!important;color:#edf9ff!important}
+#root .home-os-shell .hd-date {font-family:Arial,system-ui,sans-serif!important;font-size:13px!important;line-height:17px!important;font-weight:400!important;letter-spacing:0!important;color:#9bb1c3!important;margin:0!important;text-transform:none!important}
+#root .home-os-shell .hd-kicker.fh-backup-access {position:absolute!important;inset:0 0 auto!important;height:28px!important;width:100%!important;margin:0!important;padding:0!important;font-size:0!important;opacity:0!important;z-index:2!important}
+#root .home-os-shell .home-person-row {height:30px!important;margin:0 7px 12px!important;width:calc(100% - 14px)!important;gap:6px!important;overflow:visible!important}
+#root .home-os-shell .home-person-row .home-person-chips,#root .home-os-shell .flux-profile-switch-bar{min-width:0!important;max-width:54%!important;gap:4px!important;flex-shrink:0!important;overflow-x:auto;scrollbar-width:none}
+#root .home-os-shell .home-person-row .flux-profile-switch-bar {max-width:none!important}
+#root .home-os-shell .home-person-row .flux-profile-switch-bar button{font:500 11px/1 Arial,system-ui,sans-serif!important;letter-spacing:0!important;height:30px!important;min-height:30px!important;max-height:30px!important;padding:0 10px!important;border-radius:6px!important;text-transform:uppercase!important;white-space:nowrap;box-shadow:none!important}
+#root .home-os-shell .flux-profile-switch-bar button.btn-pink{background:linear-gradient(#ffd67e,#ffac00)!important;color:#201503!important;border:0!important;font-weight:800!important}
+#root .home-os-shell .flux-profile-switch-bar button.btn-ghost{background:#0b1b27!important;border:1px solid #36576a!important;color:#edf9ff!important}
+#root .home-os-shell .flux-profile-switch-bar button[title="Manage profiles"]{width:29px!important;padding:0!important;font-size:18px!important}
+#root .home-os-shell .home-person-row .home-next-chip {flex:1 1 0!important;min-width:0!important;min-height:30px!important;height:30px!important;max-height:30px!important;border:1px solid #42677b!important;border-radius:6px!important;background:#0d202c!important;display:flex!important;justify-content:center!important;align-items:center!important;gap:5px!important;padding:0 5px!important;letter-spacing:0!important;font:700 10.5px/1 Arial,system-ui,sans-serif!important;text-transform:none!important;color:#edf9ff!important;text-shadow:none!important;container-type:inline-size}
+#root .home-os-shell .home-next-chip > span:first-child {font:400 10px/1 Arial,system-ui,sans-serif!important;letter-spacing:0!important;color:#6be7ff!important;flex:0 0 auto!important}
+#root .home-os-shell .fh-next-value {display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;min-width:0!important;white-space:nowrap!important;font:700 10.5px/1 Arial,system-ui,sans-serif!important}
+#root .home-os-shell .fh-next-fixed {flex:0 0 auto!important;white-space:pre!important}
+#root .home-os-shell .fh-next-name {min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fh-next-short{display:none}
+@container (max-width:184px){.fh-next-long{display:none}.fh-next-short{display:inline}.fh-next-value{font-size:9.5px!important}}
+#root .home-os-shell .hd-plan-card {margin:0 7px 12px!important;width:calc(100% - 14px)!important;min-height:111px!important;box-sizing:border-box!important;border:1px solid #40859a!important;border-radius:11px!important;background:#0a1c29!important;box-shadow:none!important;padding:9px 11px 5px!important;color:#edf9ff!important;text-transform:none!important;letter-spacing:0!important}
+#root .home-os-shell .hd-plan-card>div:first-child{margin-bottom:4px!important}
+#root .home-os-shell .hd-plan-card>div:first-child>div:first-child{font:400 10px/1.2 ui-monospace,monospace!important;letter-spacing:1.5px!important;color:#6be7ff!important}
+#root .home-os-shell .hd-plan-card>div:nth-child(2){font:700 18px/20px Arial,system-ui,sans-serif!important;letter-spacing:0!important;margin-bottom:0!important}
+#root .home-os-shell .hd-plan-card>div:nth-child(3){font-size:12px!important;color:#9bb1c3!important;margin-bottom:7px!important;line-height:15px!important}
+#root .home-os-shell .hd-plan-card>div:nth-child(4){height:5px!important;background:#173541!important;margin-bottom:4px!important}
+#root .home-os-shell .hd-plan-card>div:nth-child(4)>div {background:#49dff5!important}
+#root .home-os-shell .hd-plan-card>div:nth-child(5){color:#6be7ff!important;font-size:11px!important;margin-bottom:1px!important;line-height:13px!important}
+#root .home-os-shell .hd-plan-card>div:nth-child(6){color:#9bb1c3!important;font-size:11px!important;line-height:13px!important}
+.flux-home-v20199{--fh-gutter:7px;--fh-panel:#07151f;--fh-stroke:#233c4a;--fh-text:#edf9ff;--fh-muted:#9bb1c3;--fh-cyan:#6be7ff;--fh-gold:#ffc342;--fh-pink:#ff929b;--fh-purple:#d196ff;display:block;color:#edf9ff;font-family:Arial,system-ui,sans-serif;font-size:12px;line-height:1.2;min-width:0;width:100%;box-sizing:border-box;overflow-x:hidden}
+.flux-home-v20199 *{box-sizing:border-box}
+.flux-home-v20199 button{font-family:Arial,system-ui,sans-serif!important;font-weight:700;cursor:pointer;line-height:1.1;text-transform:none;letter-spacing:0;box-shadow:none}
+.fh-days{display:grid;grid-template-columns:1fr 1fr;padding:2px;background:#0a1923;border:1px solid #325c6b;border-radius:6px;height:32px;gap:2px;margin:0 7px;width:calc(100% - 14px);max-width:calc(100% - 14px);box-sizing:border-box}
+.fh-days button{font-size:13px;border:1px solid transparent;background:transparent;color:#9bb1c3;border-radius:5px}
+.fh-days button.selected{background:#153343;border-color:#3b7586;color:#6be7ff}
+.fh-schedule-heading{display:flex;align-items:center;gap:8px;margin:10px 7px 6px;color:#6be7ff;font:400 clamp(8px,2.56vw,10px)/14px ui-monospace,monospace;letter-spacing:1.3px;white-space:nowrap;width:calc(100% - 14px);max-width:calc(100% - 14px);box-sizing:border-box}
+.fh-schedule-heading .fh-heading-title{flex:0 0 auto}
+.fh-schedule-heading .fh-heading-line{flex:1 1 auto;height:1px;background:linear-gradient(90deg,rgba(107,231,255,.55),rgba(107,231,255,.08));border:0;min-width:12px}
+.fh-progress{display:flex;align-items:center;gap:clamp(8px,2.6vw,12px);margin:6px 7px 10px;padding:0 clamp(13px,4.9vw,23px);height:clamp(82px,22.65vw,100px);border:1px solid #395967;border-radius:clamp(11px,3.3vw,15px);background:#0c1924;box-sizing:border-box;width:calc(100% - 14px);max-width:calc(100% - 14px);font-family:Arial,sans-serif;color:#a2b6c5}
+.fh-progress .fh-prog-center{flex:1 1 auto;min-width:0;text-align:left;white-space:nowrap}
+.fh-progress .fh-prog-center strong{font-size:clamp(19px,5.23vw,23px);font-weight:700;display:block;line-height:1.12;margin:0;letter-spacing:-.04em;word-spacing:-.04em}
+.fh-progress .fh-prog-center .fh-prog-sub{font-size:clamp(10px,2.58vw,12px);color:#a2b6c5;margin:4px 0 0 var(--fh-indent);line-height:1.18;font-weight:400;letter-spacing:-.025em}
+.fh-progress .fh-prog-right{flex:0 0 auto;text-align:right}
+.fh-progress .fh-prog-right .fh-pct{font-size:clamp(22px,6.25vw,28px);font-weight:700;line-height:1.08;letter-spacing:-.04em}
+.fh-progress .fh-prog-right .fh-pct-label{font-size:clamp(9px,2.28vw,10.5px);letter-spacing:.12em;line-height:1.2;text-transform:uppercase;color:#a2b6c5;margin-top:5px}
+.fh-progress .fh-ring{width:clamp(46px,13.6vw,60px);aspect-ratio:1;position:relative;display:grid;place-items:center;flex:none}
+.fh-progress .fh-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.fh-progress .fh-ring span{font-size:clamp(11px,2.94vw,13px);color:#edf9ff;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:355px){.fh-progress{padding-inline:9px;gap:7px}.fh-progress .fh-prog-center .fh-prog-sub{font-size:9px}}
 .fh-due{color:#ff929b}.fh-total{color:#9bb1c3}
-.fh-schedule{border:1px solid #284957;background:rgba(8,25,37,.65);border-radius:5px;padding:6px 3px 3px;display:flex;flex-direction:column;gap:10px}
-.fh-toolbar{display:grid;grid-template-columns:auto minmax(34px,.75fr) minmax(32px,.7fr) auto minmax(53px,1fr) minmax(53px,1fr);align-items:center;gap:4px;color:#9bb1c3;font-size:10px;padding:0 4px}
-.fh-toolbar button{height:28px;background:#0b1c27;border:1px solid #34586a;border-radius:5px;color:#edf9ff;font-size:10px;padding:2px 3px;white-space:nowrap}
-.fh-toolbar button.selected{background:#112d3d;border-color:#4f8091}.fh-view-label{margin-left:3px}
-.fh-group{border:1px solid #284957;border-radius:4px;background:rgba(13,30,43,.6);padding:8px 4px 3px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.fh-group h3{margin:0 5px;color:#6be7ff;font:500 10.5px/1.4 ui-monospace,monospace;letter-spacing:.105em}
-.fh-subhead{margin:0 5px;border-top:1px solid #3d365e;padding-top:3px;color:#d196ff;font-size:9px;font-weight:800;letter-spacing:.05em}
-.fh-dose-card{display:grid;grid-template-columns:46px minmax(0,1fr) 65px;grid-template-rows:minmax(46px,auto);align-items:center;gap:5px 6px;padding:8px 7px;min-height:66px;border:1px solid #233c4a;border-radius:7px;background:rgba(7,21,31,.88);min-width:0}
+.fh-schedule{border:1px solid #284957;background:rgba(8,25,37,.68);border-radius:5px;padding:5px 2px 3px;display:flex;flex-direction:column;gap:8px;margin:0 7px;width:calc(100% - 14px);max-width:calc(100% - 14px);box-sizing:border-box}
+.fh-toolbar{display:grid;grid-template-columns:29px minmax(34px,47px) minmax(34px,43px) minmax(24px,1fr) minmax(56px,76px) minmax(56px,76px);align-items:center;gap:6px;color:#9bb1c3;font-size:10px;padding:0 6px;min-width:0}
+.fh-toolbar button{height:28px;background:#0b1c27;border:1px solid #34586a;border-radius:5px;color:#edf9ff;font-size:10px;padding:2px 3px;white-space:nowrap;width:100%;min-width:0}
+.fh-toolbar button.selected{background:#153343;border-color:#4f8091}
+.fh-view-label{text-align:right;padding-right:3px}
+.fh-group{border:1px solid #284957;border-radius:4px;background:rgba(13,30,43,.65);padding:7px 3px 6px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fh-group h3{display:flex;align-items:center;justify-content:flex-start;gap:6px;margin:0 5px -4px;color:#6be7ff;font:400 10px/14px ui-monospace,monospace;letter-spacing:1.1px}
+.fh-group-dot{color:#6be7ff}
+.fh-subhead{margin:0 5px -3px;border-top:1px solid #48385d;padding-top:3px;color:#d196ff;font-size:9px;font-weight:700;letter-spacing:.5px;line-height:10px}
+.fh-subhead.completed{color:#91e3cc}.fh-subhead.skipped{color:#f4d99f}.fh-subhead.as-needed{color:#ffc342}
+.fh-dose-card{display:grid;grid-template-columns:46px minmax(0,1fr) 65px;grid-template-rows:minmax(50px,auto);align-items:center;gap:5px 6px;padding:7px;border:1px solid #233c4a;border-radius:7px;background:#081721;min-width:0;min-height:66px;box-shadow:none}
 .fh-dose-card.overdue{border-color:#613b4b}.fh-dose-card.done{border-color:#316763}.fh-dose-card.skipped{opacity:.75}
-.fh-dose-tile{width:46px;height:46px;border:1px solid #284b5b;border-radius:6px;background:#112634;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column;text-align:center;overflow:hidden}
-.fh-dose-tile strong{font-size:21px;line-height:1;color:#edf9ff;font-variant-numeric:tabular-nums}.fh-dose-tile span{font-size:9px;line-height:1;color:#9bb1c3;max-width:100%;white-space:nowrap}
-.fh-info{display:flex;flex-direction:column;gap:6px;min-width:0;justify-content:center}
-.fh-name-row{display:flex;align-items:center;gap:4px;min-width:0;line-height:1.15}
-.fh-name{font-weight:800;font-size:clamp(10px,3.2vw,13px);white-space:normal;overflow-wrap:anywhere;min-width:0}
-.fh-icons{display:inline-flex;align-items:center;gap:2px;flex-shrink:0}.fh-icon{font-size:10px;color:#ffc963;white-space:nowrap}.fh-icon.moon{color:#a8cfff}.fh-icon.meal{color:#ffc963;font-weight:800}
-.fh-mass{margin-left:auto;white-space:nowrap;text-align:right;font-size:clamp(7.5px,2.55vw,10.8px);font-weight:500;color:#9bb1c3;flex-shrink:0}
-.fh-chips{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
-.fh-chip{display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #386578;border-radius:5px;background:#102731;color:#a2c8d9;font-size:clamp(8px,2.4vw,10px);font-weight:700;line-height:1.2;padding:2px 3px;letter-spacing:.01em}
+.fh-dose-tile{width:46px;height:46px;border:1px solid #284b5b;border-radius:6px;background:#122936;display:flex;align-items:center;justify-content:center;gap:2px;flex-direction:column;text-align:center;overflow:hidden;margin:0}
+.fh-dose-tile strong{font-size:21px;line-height:23px;color:#edf9ff;font-weight:700;font-variant-numeric:tabular-nums;margin:0;padding:0}
+.fh-dose-tile span{font-size:9px;line-height:11px;font-weight:400;color:#9bb1c3;white-space:nowrap;max-width:100%;margin:0;padding:0}
+.fh-dose-tile.fh-up{position:relative;background:#352912;border-color:#ffc744;box-shadow:0 0 8px #ffc74433}
+.fh-dose-tile.fh-up strong,.fh-dose-tile.fh-up span{color:#ffda70}
+.fh-dose-tile.fh-up:after{content:"↑";position:absolute;right:1px;top:0;color:#ffda70;font:bold 11px/12px Arial}
+.fh-dose-card.done .fh-dose-tile{background:#11353b}
+.fh-info{display:grid;grid-template-rows:auto auto;align-content:center;gap:7px;min-width:0}
+.fh-name-row{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;height:16px;line-height:16px}
+.fh-name-with-icons{display:flex;min-width:0;align-items:center;gap:3px;white-space:nowrap}
+.fh-name{font-size:13px;font-weight:700;line-height:16px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fh-icons{display:inline-flex;align-items:center;gap:1px;flex:0 0 auto}
+.fh-icon{display:inline-flex;align-items:center;justify-content:center;color:#ffc963;flex:0 0 auto;line-height:1}
+.fh-icon.moon{color:#a8cfff}.fh-icon.meal{color:#ffc963}.fh-icon svg{display:block}
+.fh-mass{margin-left:auto;white-space:nowrap;text-align:right;font-size:11px;line-height:14px;font-weight:400;color:#9bb1c3;flex:0 0 auto}
+.fh-chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;min-height:19px}
+.fh-chip{display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #386578;border-radius:5px;background:#102731;color:#a2c8d9;font-size:10px;font-weight:700;line-height:13px;padding:2px 5px;letter-spacing:0}
 .fh-chip.route{color:#93ebff;background:#091d28;border-color:#427386}.fh-chip.completed,.fh-state.completed{color:#99ffe2;border-color:#318981;background:#0b302f}.fh-chip.late{color:#ff929b;border-color:#b65976;background:#361c2a}.fh-chip.is-skipped,.fh-state.is-skipped{color:#f3d58c;border-color:#8f702e;background:#30271c}
-.fh-actions{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;justify-content:center}
-.fh-actions button{height:25px;border-radius:5px;white-space:nowrap;font-size:10px;padding:1px 2px;min-width:0}
-.fh-log{background:linear-gradient(#ffd67e,#ffac00);color:#211505;border:0;box-shadow:0 2px 8px #ffb60033}.fh-skip{background:#0b1d27;color:#edf9ff;border:1px solid #3b6879}
+.fh-actions{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;min-width:0;height:50px}
+.fh-actions button{height:23px;min-height:23px;max-height:23px;border-radius:5px;white-space:nowrap;font-size:11px;line-height:13px;padding:0 2px;min-width:0;text-align:center}
+.fh-log{background:linear-gradient(#ffd77e,#ffae00);color:#211505;border:0;box-shadow:none}.fh-skip{background:#0b1c27;color:#edf9ff;border:1px solid #3b6879}
 .fh-planned,.fh-state{border:1px solid #386578;padding:5px 2px;border-radius:5px;font-size:9px;text-align:center;white-space:nowrap;color:#9bb1c3}
 .fh-detail{font-size:9px;color:#9bb1c3;overflow-wrap:anywhere}
-.fh-fasting{grid-column:1/-1;display:flex;align-items:center;gap:5px;padding:6px 7px;border:1px solid #94763b;border-radius:6px;background:#2a2417;color:#f4d99f;font-size:clamp(7.5px,2.4vw,10.5px);white-space:nowrap;min-width:0}
-.fh-fast-label{display:inline-flex;align-items:center;gap:4px;color:#ffc342;font-weight:800;min-width:0}.fh-fast-status{margin-left:auto;text-align:right;white-space:nowrap}.fh-fast-completed{white-space:nowrap}
+.fh-dose-card.has-fasting{grid-template-rows:minmax(50px,auto) minmax(30px,auto);min-height:102px}
+.fh-fasting{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-height:30px;padding:5px 7px;border:1px solid #94763b;border-radius:6px;background:#2a2417;color:#f4d99f;font-size:11px;line-height:13px;white-space:nowrap;min-width:0}
+.fh-fast-label{display:inline-flex;align-items:center;gap:5px;color:#ffc342;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fh-fast-status{margin-left:auto;text-align:right;white-space:nowrap;flex:0 0 auto}.fh-fast-completed{white-space:nowrap;flex:0 0 auto}
 .fh-empty{padding:12px;color:#9bb1c3}
-@media(max-width:360px){.fh-dose-card{grid-template-columns:40px minmax(0,1fr) 58px;gap:4px;padding:6px 4px}.fh-dose-tile{width:40px;height:40px}.fh-dose-tile strong{font-size:18px}.fh-dose-tile span{font-size:8px}.fh-chip{padding:2px 3px}.fh-name-row{gap:2px}.fh-toolbar{font-size:9px;gap:2px}.fh-toolbar button{font-size:9px}.fh-fast-label{gap:2px}}
-
-.top-bar-word{gap:4px!important;letter-spacing:.25em!important;align-items:center!important;justify-content:center!important}.top-bar-word .sub{font-size:11px!important;letter-spacing:.18em!important;line-height:1!important;align-self:center!important;margin:0!important}.top-bar-word .top-bar-bolt-svg{margin-right:1px!important}.fh-dose-card.done .fh-dose-tile{background:#11353b}.fh-active-plan{border-radius:10px}.home-os-shell .hd-plan-card>div:first-child>div:first-child{font-family:ui-monospace,monospace!important}.fh-toolbar{grid-template-columns:auto minmax(36px,1fr) minmax(36px,1fr) auto minmax(54px,1.45fr) minmax(54px,1.45fr)}.fh-schedule-heading{font-size:clamp(8px,2.5vw,11px)}
-
-.fh-icon svg{display:block}.fh-name-row .fh-name{word-break:normal}.fh-dose-tile span{overflow:visible}.fh-fasting{gap:4px}.fh-fast-status{flex-shrink:0}.fh-fast-completed{font-size:.94em}.fh-fast-label{font-size:.96em}
-
+#root .app.flux-home-active .dock-wrap {padding-inline:5px!important}
+#root .app.flux-home-active .dock-wrap .dock {width:calc(100vw - 10px)!important;max-width:760px!important;border-radius:16px!important;border:1px solid #305362!important;background:#07121d!important;box-shadow:none!important;height:74px!important}
+@media(max-width:380px){
+ .fh-schedule-heading{letter-spacing:.65px;font-size:9px}
+ .fh-dose-card{grid-template-columns:42px minmax(0,1fr) 62px;column-gap:5px;padding-inline:6px}
+ .fh-dose-tile{width:42px;height:42px}.fh-dose-tile strong{font-size:20px}.fh-dose-tile span{font-size:8px}
+ .fh-name{font-size:12px}.fh-name-with-icons{gap:2px}.fh-mass{font-size:10px}.fh-chip{font-size:9px;padding-inline:3px}.fh-chips{gap:3px}
+ .fh-toolbar{grid-template-columns:auto minmax(32px,1fr) minmax(32px,1fr) auto minmax(48px,1.6fr) minmax(48px,1.6fr);gap:4px}
+ .fh-fasting{font-size:10px;gap:4px;padding-inline:5px}
+ #root .home-os-shell .home-person-row .flux-profile-switch-bar button{padding-inline:7px!important}
+ #root .home-os-shell .hd-title{font-size:22px!important}
+}
+@media(max-width:340px){
+ .fh-dose-card{grid-template-columns:38px minmax(0,1fr) 54px;column-gap:4px;padding-inline:4px}
+ .fh-dose-tile{width:38px;height:38px}
+ .fh-name{font-size:11px}.fh-mass{font-size:9px}.fh-icon svg{width:10px}.fh-fasting{font-size:9px;gap:3px}
+ .fh-schedule-heading{font-size:8px;letter-spacing:.3px}
+}
 </style>
 </body>
 </html>
