@@ -1,8 +1,8 @@
 # Flux Health structure
 
-Runtime: `index.html` monolith (live build 2.01.88). Modules are progressive; thin-shell cutover is NOT done.
+[The public app](README.md) runs from `index.html`. See [architecture](docs/ARCHITECTURE.md) for the runtime boundary. The modular shell remains experimental.
 
-- `index.html` live monolith, unchanged
+- `index.html` complete standalone application
 - `thin-shell.html` module-loading harness with local settings import (not the app)
 - `shell-test.html` browser smoke test (synthetic data)
 - `js/boot.js` module registry in dependency order, build facts
@@ -18,4 +18,4 @@ Runtime: `index.html` monolith (live build 2.01.88). Modules are progressive; th
 - tools/split-private-app.py performs reversible extraction to a private ZIP outside the checkout
 - .github/workflows/test.yml runs Node, Python, privacy and Chromium checks
 
-Personal settings (time zone, perpetual items, per-compound rules) are imported through `FluxConfig.applySettings`, in the modular harness. Legacy index.html has separate behavior.
+Personal settings (time zone, perpetual items, per-compound rules) are imported through `FluxConfig.applySettings`, in the modular harness. The standalone runtime uses its own settings and import logic.

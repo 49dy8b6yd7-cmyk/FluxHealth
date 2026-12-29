@@ -1,29 +1,13 @@
-# Flux Health
+# FLUX Health
 
-**Live Pages:** https://49dy8b6yd7-cmyk.github.io/FluxHealth/  
-**Repo:** https://github.com/49dy8b6yd7-cmyk/FluxHealth
+[Open the full application](https://49dy8b6yd7-cmyk.github.io/FluxHealth/)
 
-## Versions (2026-12-28)
-- **Accepted private TEST:** 2.01.160 — Homepage development CLOSED
-- **Canonical LOCK:** 2.01.116 FINAL-CLEAN (protected)
-- **Public privacy-safe build:** 2.01.160 ready (SHA-256 `86b34aca6bb152c7885cdb13a7f03619ecc1ce9eebeeb93f60ccd14c3c59ec42`)
-- **Pages runtime:** replace `main/index.html` per [DEPLOY.md](DEPLOY.md) (Contents API cannot push >1 MB)
-- **Next assignment:** Peptides → Active (not started)
+FLUX Health tracks personal schedules, completed activities, stock and progress in a mobile browser. A new visitor can start empty or select **Import Backup** and choose a FLUX Health JSON file. Previously saved public data stays in that browser. Export changes before switching devices or clearing browser storage.
 
-## Protocol numbering (portfolio 2026-12-28)
-- **123** TEST & DELIVER
-- **456** ACCEPT & PROMOTE (auto-runs 789)
-- **789** CLOSE, SYNCHRONIZE & HANDOFF
-- **LOCK** distinct freeze
+The deployed application is **2.01.167**, restored December 29, 2026. Peptides → Active is open for owner review. The Homepage assignment closed at 2.01.160. The protected 2.01.116 baseline remains separate.
 
-Authority: Drive `Projects/00_MASTER_CONTROL/00_PROTOCOL_COMMAND_NUMBERING_ACTIVE_2026-12-28.md`
+## Development
 
-## Develop and test
-- `npm test` / `npm run privacy` / browser checks as documented in CI
-- Keep personal data and canonical backups out of this public repository
+Start with [AGENTS.md](AGENTS.md). [Architecture and flows](docs/ARCHITECTURE.md) covers the live app. [Repository structure](STRUCTURE.md) distinguishes the runtime from the modular test harness. [Verification and deployment](DEPLOY.md) covers local checks, publication and recovery.
 
-## Data and privacy
-Repository and Pages are public. Use privacy-safe builds only. Synthetic fixtures under `fixtures/synthetic/`.
-
-## Permanent release rule
-Accepted promotion must update Drive and the actual public `main/index.html` when a public runtime change is authorized. Never publish personal records.
+Keep private records out of this public repository. Follow the authorized project controls for release decisions.
